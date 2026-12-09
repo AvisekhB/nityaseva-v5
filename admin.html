@@ -451,6 +451,33 @@
         </form>
       </div>
 
+      <div class="section-divider">Payment Responsibility (Who Pays?)</div>
+<div class="grid">
+  <div class="form-group">
+    <label>Who is responsible for payment?</label>
+    <select id="payer-relation" required>
+      <option value="Self">Senior Pays Themselves</option>
+      <option value="Son">Son</option>
+      <option value="Daughter">Daughter</option>
+      <option value="Spouse">Spouse</option>
+      <option value="Other Family">Other Family Member</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Payer Full Name</label>
+    <input type="text" id="payer-name" placeholder="If different from senior">
+  </div>
+  <div class="form-group">
+    <label>Payer Phone</label>
+    <input type="tel" id="payer-phone" required>
+  </div>
+  <div class="form-group">
+    <label>Payer Email</label>
+    <input type="email" id="payer-email" required>
+  </div>
+</div>
+
+
       <div class="card">
         <h2>All Registered Seniors</h2>
         <div class="table-toolbar"><div class="search-box"><input type="text" id="search-seniors" placeholder="Search seniors..."></div></div>
