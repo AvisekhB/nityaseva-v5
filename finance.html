@@ -35,6 +35,33 @@
       </table>
     </div>
   </main>
+
+  <!-- 🔴 NEW: Mark Paid Modal -->
+  <div id="mark-paid-modal" class="hidden" style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:999;">
+    <div style="background:#fff; border-radius:12px; padding:24px; max-width:380px; width:90%;">
+      <h3>Record Payment</h3>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select id="mp-method">
+          <option value="CASH">Cash</option>
+          <option value="UPI">UPI</option>
+          <option value="BANK_TRANSFER">Bank Transfer</option>
+          <option value="CARD">Card (POS)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Reference / Transaction ID (optional)</label>
+        <input type="text" id="mp-reference" placeholder="e.g. UPI Ref No, Cheque No.">
+      </div>
+      <div class="form-group">
+        <label>Paid By</label>
+        <input type="text" id="mp-paidby" placeholder="Name of person who paid">
+      </div>
+      <button id="mp-confirm-btn">✅ Confirm Payment</button>
+      <button id="mp-cancel-btn" style="background:#718096; margin-left:8px;">Cancel</button>
+    </div>
+  </div>
+
   <script type="module" src="js/finance.js"></script>
 </body>
 </html>
