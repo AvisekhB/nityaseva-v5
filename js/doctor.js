@@ -654,6 +654,12 @@ function wireWorkspaceActions() {
     hide('cockpit-overlay');
   });
 
+    // 4b. Back button: Step 2 → Step 1 (edit advice notes again)
+  document.getElementById('btn-back-to-advice')?.addEventListener('click', () => {
+    showAdviceStep();
+  });
+
+
   // 5. Toggle All Historical Report Chips
   document.getElementById('btn-toggle-reports')?.addEventListener('click', () => {
     showAllReportChips = !showAllReportChips;
