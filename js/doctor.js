@@ -266,11 +266,13 @@ async function openClinicalCockpit(seniorId, workOrder) {
     badgeState.className = 'status-badge ' + (st === 'COMPLETE' || st === 'CLOSE' ? 'badge-complete' : 'badge-in_progress');
   }
 
-  // Handle End Step Box Visibility
-  const endBox = document.getElementById('doc-end-step-box');
-  if (endBox) {
-    if (st === 'COMPLETE' || st === 'CLOSE') endBox.classList.add('hidden');
-    else endBox.classList.remove('hidden');
+   // Always start fresh on Step 1 (Advice) when cockpit opens
+  if (st === 'COMPLETE' || st === 'CLOSE') {
+    // Visit already concluded — hide both steps, nothing more to do
+    hide('step-clinical-advice');
+    hide('step-conclude-visit');
+  } else {
+    showAdviceStep();
   }
 
   // Start live timer if active
