@@ -592,13 +592,13 @@ function wireWorkspaceActions() {
         priority: 'ROUTINE'
       });
 
-      alert('✅ Clinical prescription saved to the Patient Care Journal!');
+            alert('✅ Clinical prescription saved to the Patient Care Journal!');
       document.getElementById('doc-consult-feedback-form').reset();
 
       await loadPatientClinicalSummary(activeSeniorId);
 
-      const endBox = document.getElementById('doc-end-step-box');
-      if (endBox) endBox.classList.remove('hidden');
+      // Advance to Step 2 — Conclude Visit
+      showConcludeStep();
 
       await loadDoctorDashboard();
     } catch (err) {
