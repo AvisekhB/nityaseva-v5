@@ -392,12 +392,6 @@ function setupSosHandlers() {
   });
 }
 
-function updateCompanionPhoto(auth, params) {
-  requireRole_(auth, ['companion', 'admin']);
-  if (!params.companionId || !params.photoData) throw new Error('Companion ID and photo required.');
-  updateRowByValue_('Employees', 'companion_id', params.companionId, { photo_url: params.photoData });
-  return { success: true };
-}
 
 
 // -------------------------------------------------------------
