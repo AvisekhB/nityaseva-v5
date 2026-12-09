@@ -680,50 +680,69 @@
         <div id="doc-timeline-stream" class="timeline-stream"></div>
       </div>
 
-      <!-- Prescription & Doctor Clinical Advice Form ("Doctor Says") -->
-      <div class="prescription-card">
-        <h3>🩺 Clinical Advice & Prescription ("Doctor Says")</h3>
-        <form id="doc-consult-feedback-form">
-          <div class="form-group-mobile">
-            <label>Clinical Summary</label>
-            <textarea id="doc-consult-summary" rows="2" placeholder="e.g. Teleconsult conducted. Patient vitals reviewed." required></textarea>
-          </div>
-          <div class="form-group-mobile">
-            <label>Observations</label>
-            <textarea id="doc-consult-obs" rows="2" placeholder="e.g. Mild hypertension observed in nurse vitals. Condition stable."></textarea>
-          </div>
-          <div class="form-group-mobile">
-            <label>Advice to Family & Nurse ("Doctor Says")</label>
-            <textarea id="doc-consult-advice" rows="2" placeholder="e.g. Continue Amlodipine 5mg. Restrict sodium. Retake BP in 3 days." required></textarea>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div class="form-group-mobile">
-              <label>Recommended Tests</label>
-              <input type="text" id="doc-consult-inv" placeholder="e.g. Serum Creatinine">
-            </div>
-            <div class="form-group-mobile">
-              <label>Follow-up Date</label>
-              <input type="date" id="doc-consult-followup">
-            </div>
-          </div>
-          <button type="submit" class="btn-action-primary" style="background:#6b46c1; margin-top:4px;">
-            💾 Save Clinical Advice to Care Journal
-          </button>
-        </form>
-      </div>
+    <!-- ===== STEP INDICATOR ===== -->
+<div style="display:flex; gap:6px; margin:4px 0 2px;">
+  <div id="step-dot-1" style="flex:1; height:4px; border-radius:4px; background:#6b46c1;"></div>
+  <div id="step-dot-2" style="flex:1; height:4px; border-radius:4px; background:#e2e8f0;"></div>
+</div>
 
-      <!-- Conclude Teleconsult (End Code Section) -->
-      <div id="doc-end-step-box" class="route-card" style="background:#fef2f2; border:1px dashed #fca5a5; padding:16px; text-align:center;">
-        <h4 style="color:#991b1b; font-size:14px; margin-bottom:4px;">Conclude Teleconsult (End PIN)</h4>
-        <p style="font-size:12px; color:#7f1d1d; margin-bottom:10px;">
-          Enter the 6-digit End PIN provided by the patient to complete and lock this teleconsultation:
-        </p>
-        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" 
-               class="otp-input-field" id="doc-input-end-code" placeholder="••••••" style="margin:0 0 10px 0;">
-        <button class="btn-action-primary" id="doc-btn-verify-end" style="background:#dc2626;">
-          🏁 Verify End Code & Conclude Visit
-        </button>
+<!-- ===== STEP 1: CLINICAL ADVICE ===== -->
+<div id="step-clinical-advice">
+  <div class="prescription-card">
+    <h3>🩺 Clinical Advice & Prescription ("Doctor Says")</h3>
+    <p style="font-size:11px; color:#7c3aed; font-weight:700; margin-bottom:10px;">STEP 1 OF 2 — Record your clinical notes first</p>
+    <form id="doc-consult-feedback-form">
+      <div class="form-group-mobile">
+        <label>Clinical Summary</label>
+        <textarea id="doc-consult-summary" rows="2" placeholder="e.g. Teleconsult conducted. Patient vitals reviewed." required></textarea>
       </div>
+      <div class="form-group-mobile">
+        <label>Observations</label>
+        <textarea id="doc-consult-obs" rows="2" placeholder="e.g. Mild hypertension observed in nurse vitals. Condition stable."></textarea>
+      </div>
+      <div class="form-group-mobile">
+        <label>Advice to Family & Nurse ("Doctor Says")</label>
+        <textarea id="doc-consult-advice" rows="2" placeholder="e.g. Continue Amlodipine 5mg. Restrict sodium. Retake BP in 3 days." required></textarea>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group-mobile">
+          <label>Recommended Tests</label>
+          <input type="text" id="doc-consult-inv" placeholder="e.g. Serum Creatinine">
+        </div>
+        <div class="form-group-mobile">
+          <label>Follow-up Date</label>
+          <input type="date" id="doc-consult-followup">
+        </div>
+      </div>
+      <button type="submit" class="btn-action-primary" style="background:#6b46c1; margin-top:4px;">
+        💾 Save & Continue to Conclude Visit →
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== STEP 2: CONCLUDE VISIT (hidden until Step 1 is saved) ===== -->
+<div id="step-conclude-visit" class="hidden">
+  <div class="route-card" style="padding:14px; margin-bottom:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:13px; color:#1e293b;">✅ Clinical Advice Saved</strong>
+      <button type="button" id="btn-back-to-advice" style="background:transparent; border:none; color:#6b46c1; font-size:12px; font-weight:800; cursor:pointer;">← Edit Notes</button>
+    </div>
+  </div>
+
+  <div id="doc-end-step-box" class="route-card" style="background:#fef2f2; border:1px dashed #fca5a5; padding:16px; text-align:center;">
+    <p style="font-size:11px; color:#991b1b; font-weight:700; margin-bottom:4px;">STEP 2 OF 2</p>
+    <h4 style="color:#991b1b; font-size:14px; margin-bottom:4px;">Conclude Teleconsult (End PIN)</h4>
+    <p style="font-size:12px; color:#7f1d1d; margin-bottom:10px;">
+      Enter the 6-digit End PIN provided by the patient to complete and lock this teleconsultation:
+    </p>
+    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" 
+           class="otp-input-field" id="doc-input-end-code" placeholder="••••••" style="margin:0 0 10px 0;">
+    <button class="btn-action-primary" id="doc-btn-verify-end" style="background:#dc2626;">
+      🏁 Verify End Code & Conclude Visit
+    </button>
+  </div>
+</div>
 
     </div>
   </div>
