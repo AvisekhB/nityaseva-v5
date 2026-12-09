@@ -671,4 +671,26 @@ function wireWorkspaceActions() {
   });
 }
 
+function showAdviceStep() {
+  show('step-clinical-advice');
+  hide('step-conclude-visit');
+  const dot1 = document.getElementById('step-dot-1');
+  const dot2 = document.getElementById('step-dot-2');
+  if (dot1) dot1.style.background = '#6b46c1';
+  if (dot2) dot2.style.background = '#e2e8f0';
+  // Scroll the modal content back to the advice form
+  document.getElementById('step-clinical-advice')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showConcludeStep() {
+  hide('step-clinical-advice');
+  show('step-conclude-visit');
+  const dot1 = document.getElementById('step-dot-1');
+  const dot2 = document.getElementById('step-dot-2');
+  if (dot1) dot1.style.background = '#6b46c1';
+  if (dot2) dot2.style.background = '#6b46c1';
+  document.getElementById('step-conclude-visit')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+
 init();
