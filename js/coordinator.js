@@ -643,5 +643,106 @@ function setupForms() {
   }
 }
 
+let selectedReplacementId = null;
+let currentReplacementWO = null;
+let selectedMatchScore = 100;
+
+function wireReplacementFlow() {
+  document.getElementById('btn-close-replacement')?.addEventListener('click', () => {
+    document.getElementById('replacement-modal').classList.add('hidden');
+  });
+
+  document.getElementById('btn-confirm-replacement')?.addEventListener('click', async () => {
+    if (!selectedReplacementId || !currentReplacementWO) return;
+
+    const reason = document.getElementById('rep-reason').value;
+    const btn = document.getElementById('btn-confirm-replacement');
+    btn.disabled = true;
+    btn.textContent = 'Reassigning & Notifying...';
+
+    try {
+      await callApi('approveStaffReplacement', {
+        workOrderId: currentReplacementWO,
+        newEmployeeId: selectedReplacementId,
+        matchScore: selectedMatchScore,
+        reason: reason
+      });
+
+      alert('✅ Substitute assigned successfully! Notifications dispatched.');
+      document.getElementById('replacement-modal').classList.add('hidden');
+      await loadCoordinatorDashboard();
+    } catch (err) {
+      alert('Reassignment failed: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Approve & Reassign Work Order';
+    }
+  });
+}
+
+/**
+ * Triggered when a coordinator clicks "Replace Staff" on any active or missed visit card.
+ */
+async function openReplacementModal(workOrderId) {
+  currentReplacementWO = workOrderId;
+  selectedReplacementId = null;
+
+  const modal = document.getElementById('replacement-modal');
+  const list = document.getElementById('replacement-candidates-list');
+  const btn = document.getElementById('btn-confirm-replacement');
+  
+  btn.disabled = true;
+  document.getElementById('rep-wo-id').textContent = workOrderId;
+  list.innerHTML = '<p style="text-align:center; color:#64748b; font-size:12px; padding:12px;">Matching qualified candidates...</p>';
+  modal.classList.remove('hidden');
+
+  try {
+    const res = await callApi('findReplacementStaff', { workOrderId: workOrderId });
+    document.getElementById('rep-candidate-count').textContent = `${res.totalEligible} Verified Candidates`;
+
+    if (!res.candidates || res.candidates.length === 0) {
+      list.innerHTML = '<p style="text-align:center; color:#dc2626; font-size:12px; padding:14px;">No qualified, unassigned staff available in this time window.</p>';
+      return;
+    }
+
+    list.innerHTML = res.candidates.map((c, idx) => `
+      <div class="candidate-row" data-id="${c.employee_id}" data-score="${c.match_score}" 
+           style="border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s;">
+        <div>
+          <div style="font-weight: 800; font-size: 13px; color: #0f172a;">${c.full_name}</div>
+          <div style="font-size: 11px; color: #64748b;">
+            Exp: ${c.experience} yrs • Today's Visits: <strong>${c.visits_today}</strong>
+          </div>
+        </div>
+        <div style="text-align: right;">
+          <div style="background: #dcfce7; color: #166534; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 8px;">
+            ${c.match_score}% Match
+          </div>
+          <small style="font-size: 10px; color: #94a3b8;">${c.employee_id}</small>
+        </div>
+      </div>
+    `).join('');
+
+    // Selection handling
+    list.querySelectorAll('.candidate-row').forEach(row => {
+      row.onclick = () => {
+        list.querySelectorAll('.candidate-row').forEach(r => {
+          r.style.borderColor = '#cbd5e1';
+          r.style.background = '#ffffff';
+        });
+        row.style.borderColor = '#1b4332';
+        row.style.background = '#f0fdf4';
+        selectedReplacementId = row.getAttribute('data-id');
+        selectedMatchScore = Number(row.getAttribute('data-score'));
+        btn.disabled = false;
+      };
+    });
+
+  } catch (err) {
+    list.innerHTML = `<p style="color:#dc2626; font-size:12px;">Scan error: ${err.message}</p>`;
+  }
+}
+
+
 init();
 
