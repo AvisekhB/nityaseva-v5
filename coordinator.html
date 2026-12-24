@@ -240,5 +240,55 @@
 
   </div>
   <script type="module" src="js/coordinator.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+  <!-- STAFF REPLACEMENT MODAL -->
+<div id="replacement-modal" class="modal-sheet-overlay hidden" style="z-index: 1200;">
+  <div class="modal-sheet" style="max-width: 500px;">
+    <div class="modal-top-notch">
+      <span class="otp-protected-chip" style="background:#fee2e2; color:#991b1b;">🔄 AUTO-SUBSTITUTION</span>
+      <button class="modal-close-btn" id="btn-close-replacement">✕</button>
+    </div>
+    
+    <h3 style="font-size:18px; font-weight:800; margin-bottom:4px;">Find Replacement Staff</h3>
+    <p style="font-size:12px; color:#64748b; margin-bottom:12px;">
+      Work Order: <strong id="rep-wo-id">WO-XXXX</strong> • Role: <span id="rep-role-badge" class="badge badge-nurse-visit">Nursing</span>
+    </p>
+
+    <div class="form-group-mobile">
+      <label>Reason for Replacement</label>
+      <select id="rep-reason">
+        <option value="Staff Reported Sick">Staff Reported Sick</option>
+        <option value="Emergency Leave">Emergency Leave</option>
+        <option value="Transit Delay / Unreachable">Transit Delay / Unreachable</option>
+        <option value="Client Preference">Family / Client Request</option>
+      </select>
+    </div>
+
+    <div style="margin: 12px 0 6px 0; font-size:12px; font-weight:800; color:#1e293b; display:flex; justify-content:space-between;">
+      <span>Ranked Available Substitutes</span>
+      <span id="rep-candidate-count" style="color:#64748b;">Scanning...</span>
+    </div>
+
+    <!-- Candidate List -->
+    <div id="replacement-candidates-list" style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; margin-bottom:16px;">
+      <p style="text-align:center; color:#94a3b8; font-size:12px; padding:16px;">Running multi-factor matching engine...</p>
+    </div>
+
+    <button id="btn-confirm-replacement" class="btn-start-action" style="background:#1b4332;" disabled>
+      Approve & Reassign Work Order
+    </button>
+  </div>
+</div>
+
 </body>
 </html>
