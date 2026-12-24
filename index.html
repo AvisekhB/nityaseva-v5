@@ -55,26 +55,31 @@
     }
 
 supabase.auth.onAuthStateChange(async (event, session) => {
-  if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
-    showMsg('Login successful! Authorizing profile...');
+  if (event === 'SIGNED_IN') {
+    showMsg('Login successful! Resolving role and dashboard permissions...');
     try {
-      // 1. Call whoAmI instead of getAdminDashboard to get the user's role safely
-      const authData = await callApi('whoAmI'); 
+      // Calls the lightweight identity resolver
+      const profile = await callApi('whoAmI');
       
-      if (!authData || !authData.role) throw new Error('No role assigned.');
+      if (!profile || !profile.role) {
+        throw new Error('Your user profile has no assigned operational role.');
+      }
 
-      // 2. Save role and profile
-      localStorage.setItem('nityaseva_role', authData.role);
-      localStorage.setItem('nityaseva_user', JSON.stringify(authData.profile || {}));
+      // Store security credentials
+      localStorage.setItem('nityaseva_role', profile.role);
+      localStorage.setItem('nityaseva_role_id', profile.roleId || 'CUSTOM');
+      localStorage.setItem('nityaseva_role_name', profile.roleName || profile.role);
+      localStorage.setItem('nityaseva_user', JSON.stringify(profile));
 
-      // 3. Redirect to the correct page based on role
-      window.location.href = authData.role + '.html';
+      // Dynamic redirect based on mapped portal route
+      const destination = profile.portalRoute || (profile.role + '.html');
+      window.location.href = destination;
     } catch (err) {
       showMsg('Authorization failed: ' + err.message, true);
-      console.error(err);
     }
   }
 });
+
 
 
 
