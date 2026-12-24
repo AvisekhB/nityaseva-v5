@@ -1052,7 +1052,7 @@ function setupActionForms() {
         familyName: document.getElementById('fam-name').value.trim(),
         familyRelation: document.getElementById('fam-rel').value.trim(),
         familyPhone: document.getElementById('fam-phone').value.trim(),
-        familyEmail: document.getElementById('fam-email').value.trim()
+        familyEmail: document.getElementById('fam-email').value.trim(),
         payerRelation: document.getElementById('payer-relation').value,
   payerName: document.getElementById('payer-name').value.trim() || document.getElementById('fam-name').value.trim(),
   payerPhone: document.getElementById('payer-phone').value.trim(),
