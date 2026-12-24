@@ -45,6 +45,27 @@ async function init() {
 }
 
 // -------------------------------------------------------------
+// ATTENDANCE WIDGET CONTROLLER
+// -------------------------------------------------------------
+async function getReverseGeocodedAddress_(lat, lng) {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`);
+    const data = await res.json();
+    return data.display_name || `${lat}, ${lng}`;
+  } catch (e) {
+    return `${lat}, ${lng}`;
+  }
+}
+
+function formatAttDateTime_(isoString) {
+  if (!isoString) return '--';
+  const d = new Date(isoString);
+  return d.toLocaleString('sv-SE').replace(' ', ' ').slice(0, 19); // yyyy-MM-dd HH:mm:ss style
+}
+
+async function initAttendanceWidget() {
+
+// -------------------------------------------------------------
 // PENDING vs COMPLETED SLICER TABS
 // -------------------------------------------------------------
 function setupRouteTabs() {
