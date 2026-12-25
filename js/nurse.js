@@ -45,7 +45,6 @@ async function init() {
   }
 }
 
-
 // -------------------------------------------------------------
 // ATTENDANCE WIDGET CONTROLLER
 // -------------------------------------------------------------
@@ -66,6 +65,113 @@ function formatAttDateTime_(isoString) {
 }
 
 async function initAttendanceWidget() {
+  // Wire up the globe/magnifier fetch-location buttons
+  document.getElementById('btn-fetch-in-location')?.addEventListener('click', () => fetchAttendanceLocation('IN'));
+  document.getElementById('btn-fetch-out-location')?.addEventListener('click', () => fetchAttendanceLocation('OUT'));
+
+  // Wire up Start Day / End Day buttons
+  document.getElementById('btn-start-day')?.addEventListener('click', () => submitAttendance('IN'));
+  document.getElementById('btn-end-day')?.addEventListener('click', () => submitAttendance('OUT'));
+
+  // Load today's existing attendance status (in case nurse already started/ended day)
+  try {
+    const staffId = currentProfile ? (currentProfile.staff_id || currentProfile.userId) : '';
+    const status = await callApi('getTodayAttendanceStatus', { staffId });
+
+    if (status) {
+      if (status.inTime) {
+        setText('att-in-location', status.inLocation || status.inAddress || '--');
+        setText('att-in-time', formatAttDateTime_(status.inTime));
+        const startBtn = document.getElementById('btn-start-day');
+        if (startBtn) {
+          startBtn.disabled = true;
+          startBtn.textContent = '✓ Day Started';
+          startBtn.style.opacity = '0.7';
+        }
+      }
+      if (status.outTime) {
+        setText('att-out-location', status.outLocation || status.outAddress || '--');
+        setText('att-out-time', formatAttDateTime_(status.outTime));
+        const endBtn = document.getElementById('btn-end-day');
+        if (endBtn) {
+          endBtn.disabled = true;
+          endBtn.textContent = '✓ Day Ended';
+          endBtn.style.opacity = '0.7';
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Failed to load today attendance status:', err);
+  }
+}
+
+async function fetchAttendanceLocation(type) {
+  const locId = type === 'IN' ? 'att-in-location' : 'att-out-location';
+  const timeId = type === 'IN' ? 'att-in-time' : 'att-out-time';
+  const btnId = type === 'IN' ? 'btn-fetch-in-location' : 'btn-fetch-out-location';
+  const fetchBtn = document.getElementById(btnId);
+
+  fetchBtn?.classList.add('loading');
+  setText(locId, 'Fetching location...');
+
+  const geo = await getDeviceLocation();
+
+  fetchBtn?.classList.remove('loading');
+
+  if (!geo) {
+    setText(locId, 'Location permission denied. Please allow access.');
+    return;
+  }
+
+  const address = await getReverseGeocodedAddress_(geo.lat, geo.lng);
+  setText(locId, address);
+
+  const nowIso = new Date().toISOString();
+  setText(timeId, formatAttDateTime_(nowIso));
+
+  if (type === 'IN') {
+    window._attInGeo = geo;
+    window._attInAddress = address;
+    window._attInTime = nowIso;
+    const btn = document.getElementById('btn-start-day');
+    if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+  } else {
+    window._attOutGeo = geo;
+    window._attOutAddress = address;
+    window._attOutTime = nowIso;
+    const btn = document.getElementById('btn-end-day');
+    if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+  }
+}
+
+async function submitAttendance(type) {
+  const btnId = type === 'IN' ? 'btn-start-day' : 'btn-end-day';
+  const btn = document.getElementById(btnId);
+  const originalText = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving...'; }
+
+  try {
+    const staffId = currentProfile ? (currentProfile.staff_id || currentProfile.userId) : '';
+    const geo = type === 'IN' ? window._attInGeo : window._attOutGeo;
+    const address = type === 'IN' ? window._attInAddress : window._attOutAddress;
+    const ts = type === 'IN' ? window._attInTime : window._attOutTime;
+
+    if (!geo) {
+      alert('Please fetch your location first by tapping the 🔍 icon.');
+      if (btn) { btn.disabled = false; btn.textContent = originalText; }
+      return;
+    }
+
+    const action = type === 'IN' ? 'startDay' : 'endDay';
+    await callApi(action, { staffId, geo, address, timestamp: ts });
+
+    if (btn) btn.textContent = type === 'IN' ? '✓ Day Started' : '✓ Day Ended';
+    alert(type === 'IN' ? '✅ Day started successfully!' : '✅ Day ended successfully!');
+  } catch (err) {
+    alert('Attendance save failed: ' + err.message);
+    if (btn) { btn.disabled = false; btn.textContent = originalText; }
+  }
+}
 
 // -------------------------------------------------------------
 // PENDING vs COMPLETED SLICER TABS
@@ -88,14 +194,6 @@ function setupRouteTabs() {
     renderRouteList();
   });
 }
-
-function updateCompanionPhoto(auth, params) {
-  requireRole_(auth, ['companion', 'admin']);
-  if (!params.companionId || !params.photoData) throw new Error('Companion ID and photo required.');
-  updateRowByValue_('Employees', 'companion_id', params.companionId, { photo_url: params.photoData });
-  return { success: true };
-}
-
 
 // -------------------------------------------------------------
 // GPS & PHOTO UPLOAD
@@ -131,8 +229,7 @@ function setupNurseAvatarUpload() {
         const canvas = document.createElement('canvas');
         const MAX = 150;
         let w = img.width, h = img.height;
-        if (w > h) { if (w > MAX) { h
- = Math.round(h * (MAX / w)); w = MAX; } }
+        if (w > h) { if (w > MAX) { h = Math.round(h * (MAX / w)); w = MAX; } }
         else { if (h > MAX) { w = Math.round(w * (MAX / h)); h = MAX; } }
         canvas.width = w; canvas.height = h;
 
@@ -211,23 +308,19 @@ function renderRouteList() {
   const container = document.getElementById('route-list-container');
   if (!container) return;
 
-  // 1. Filter work orders strictly by the active tab
   let filtered = [];
   if (nurseActiveTab === 'PENDING') {
-    // Pending includes: SCHEDULED, UNSCHEDULED, IN_PROGRESS
     filtered = allWorkOrders.filter(w => {
       const st = String(w.status || '').toUpperCase();
       return st === 'SCHEDULED' || st === 'UNSCHEDULED' || st === 'IN_PROGRESS';
     });
   } else {
-    // Completed includes: COMPLETE, CLOSE
     filtered = allWorkOrders.filter(w => {
       const st = String(w.status || '').toUpperCase();
       return st === 'COMPLETE' || st === 'CLOSE';
     });
   }
 
-  // Update total badge count for currently active tab
   setText('route-count-badge', `${filtered.length} ${nurseActiveTab === 'PENDING' ? 'Active' : 'Completed'}`);
 
   if (filtered.length === 0) {
@@ -235,7 +328,6 @@ function renderRouteList() {
     return;
   }
 
-  // 2. Sort: IN_PROGRESS first, then newest dates
   const priority = { 'IN_PROGRESS': 0, 'SCHEDULED': 1, 'UNSCHEDULED': 1, 'COMPLETE': 2, 'CLOSE': 3 };
   const sorted = [...filtered].sort((a, b) => {
     const pa = priority[String(a.status).toUpperCase()] ?? 4;
@@ -244,7 +336,6 @@ function renderRouteList() {
     return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
   });
 
-  // 3. Render cards with address, phone, emergency ICE and dynamic date labels
   container.innerHTML = sorted.map(wo => {
     const st = String(wo.status || '').toUpperCase();
     const isClosed = (st === 'COMPLETE' || st === 'CLOSE');
@@ -288,7 +379,6 @@ function renderRouteList() {
     `;
   }).join('');
 
-  // Card click: opens visit workflow
   container.querySelectorAll('.visit-card-item').forEach(card => {
     card.onclick = (e) => {
       if (e.target.closest('.btn-view-care-summary')) return;
@@ -297,7 +387,6 @@ function renderRouteList() {
     };
   });
 
-  // Button click: opens 72-hour Care Report
   container.querySelectorAll('.btn-view-care-summary').forEach(btn => {
     btn.onclick = async (e) => {
       e.stopPropagation();
@@ -346,7 +435,7 @@ function openCockpit(wo) {
   }
   activeWO = wo;
 
-  setText('cockpit-senior-name', wo.senior_name || wo.senior_id);
+setText('cockpit-senior-name', wo.senior_name || wo.senior_id);
   setText('cockpit-service-sub', `${wo.type === 'DoctorConsult' ? 'Doctor Teleconsult' : 'Home Visit'} • Today`);
   setText('family-request-notes', wo.notes || wo.care_notes || 'Routine wellness check & vitals monitoring.');
 
@@ -442,8 +531,8 @@ function setupAssessmentForm() {
       e.target.reset();
       const bmiOutput = document.getElementById('asm-bmi');
       if (bmiOutput) bmiOutput.value = '';
-    } catch (err) { 
-      alert('Failed to save assessment: ' + err.message); 
+    } catch (err) {
+      alert('Failed to save assessment: ' + err.message);
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -457,7 +546,7 @@ function setupStartVisitFlow() {
   document.getElementById('btn-verify-start')?.addEventListener('click', async () => {
     const code = document.getElementById('input-start-code')?.value.trim().replace(/\D/g, '');
     if (!code || code.length !== 6) return alert('Please enter a valid 6-digit numeric Start Code.');
-    
+
     try {
       const geo = await getDeviceLocation();
       const res = await callApi('verifyStartCode', { workOrderId: activeWO.work_order_id, code, geo });
@@ -481,13 +570,13 @@ function setupEndVisitFlow() {
     }
     const code = document.getElementById('input-end-code')?.value.replace(/\D/g, '');
     if (code.length !== 6) return alert('Enter valid 6-digit numeric End Code.');
-    
+
     try {
       const res = await callApi('verifyEndCode', { workOrderId: activeWO.work_order_id, code });
       if (res.success) {
         clearInterval(timerInterval);
         alert('✅ Visit Completed & Logged Successfully');
-        hide('end-visit-overlay'); 
+        hide('end-visit-overlay');
         hide('cockpit-overlay');
         await loadNurseWorkOrders();
       } else {
