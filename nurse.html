@@ -928,6 +928,55 @@
     </div>
   </div>
 
+  
+  <script>
+    function geoFetchHandler(btnId, locId, timeId){
+      const btn = document.getElementById(btnId);
+      const locEl = document.getElementById(locId);
+      const timeEl = document.getElementById(timeId);
+      if(!btn) return;
+
+      btn.addEventListener('click', ()=>{
+        if(!navigator.geolocation){
+          locEl.textContent = "Geolocation not supported on this device";
+          return;
+        }
+        btn.classList.add('loading');
+        locEl.textContent = "Fetching location...";
+
+        navigator.geolocation.getCurrentPosition(async (pos)=>{
+          const { latitude, longitude } = pos.coords;
+          try{
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+            const data = await res.json();
+            locEl.textContent = data.display_name || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+          }catch(e){
+            locEl.textContent = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+          }
+          const now = new Date();
+          timeEl.textContent = now.toLocaleString('sv-SE').replace('T',' ');
+          btn.classList.remove('loading');
+
+          if(btnId === 'btn-fetch-in-location'){
+            document.getElementById('btn-start-day').disabled = false;
+            document.getElementById('btn-start-day').style.opacity = '1';
+          }
+          if(btnId === 'btn-fetch-out-location'){
+            document.getElementById('btn-end-day').disabled = false;
+            document.getElementById('btn-end-day').style.opacity = '1';
+          }
+        }, (err)=>{
+          locEl.textContent = "Location permission denied. Please allow access.";
+          btn.classList.remove('loading');
+        }, { enableHighAccuracy:true, timeout:10000 });
+      });
+    }
+
+    geoFetchHandler('btn-fetch-in-location', 'att-in-location', 'att-in-time');
+    geoFetchHandler('btn-fetch-out-location', 'att-out-location', 'att-out-time');
+  </script>
+
   <script type="module" src="js/nurse.js"></script>
 </body>
 </html>
+
