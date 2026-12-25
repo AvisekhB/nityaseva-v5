@@ -279,10 +279,18 @@ async function loadNurseWorkOrders() {
 
     // 1. Populate Nurse Profile Card
     currentStaffProfile = data.staffProfile || {};
+    const resolvedStaffId = currentStaffProfile.staff_id 
+      || currentStaffProfile.companion_id 
+      || currentStaffProfile.employee_id 
+      || currentStaffProfile.id 
+      || (currentProfile && (currentProfile.staff_id || currentProfile.userId)) 
+      || 'STF-XXXX';
+
     setText('nurse-name-display', currentStaffProfile.full_name || 'Nurse');
-    setText('nurse-id-display', currentStaffProfile.staff_id || 'STF-XXXX');
+    setText('nurse-id-display', resolvedStaffId);
     setText('nurse-name-profile', currentStaffProfile.full_name || 'Nurse');
-    setText('nurse-role-profile', `Staff ID: ${currentStaffProfile.staff_id || 'STF-XXXX'}`);
+    setText('nurse-role-profile', `Staff ID: ${resolvedStaffId}`);
+
     setText('n-age', currentStaffProfile.age || '--');
     setText('n-exp', currentStaffProfile.experience || '--');
     setText('n-part', currentStaffProfile.role || currentStaffProfile.partner_science || 'Nurse');
