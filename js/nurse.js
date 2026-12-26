@@ -676,4 +676,128 @@ function setupDoctorOptions() {
   });
 }
 
+
+
+function getDeviceLocation_() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({
+        lat: pos.coords.latitude.toFixed(6),
+        lng: pos.coords.longitude.toFixed(6),
+        accuracy: Math.round(pos.coords.accuracy)
+      }),
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  });
+}
+
+async function reverseGeocode_(lat, lng) {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`);
+    const data = await res.json();
+    return data.display_name || `${lat}, ${lng}`;
+  } catch (e) {
+    return `${lat}, ${lng}`;
+  }
+}
+
+async function handleStartDay() {
+  const btn = document.getElementById('btn-start-day');
+  btn.disabled = true;
+  btn.textContent = '⏳ Fetching location...';
+
+  const geo = await getDeviceLocation_();
+  if (!geo) {
+    alert('Could not get GPS location. Please enable location permission and try again.');
+    btn.disabled = false;
+    btn.textContent = '📅 START DAY';
+    return;
+  }
+
+  const address = await reverseGeocode_(geo.lat, geo.lng);
+
+  try {
+    const res = await callApi('logGeoAttendance', {
+      type: 'START',
+      lat: geo.lat,
+      lng: geo.lng,
+      address: address
+    });
+
+    document.getElementById('att-in-location').textContent = res.address;
+    document.getElementById('att-in-time').textContent = `${res.date} ${res.time}`;
+
+    btn.textContent = '✅ Day Started';
+    const endBtn = document.getElementById('btn-end-day');
+    if (endBtn) { endBtn.disabled = false; endBtn.style.opacity = '1'; }
+  } catch (err) {
+    alert('Error starting day: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = '📅 START DAY';
+  }
+}
+
+async function handleEndDay() {
+  const btn = document.getElementById('btn-end-day');
+  btn.disabled = true;
+  btn.textContent = '⏳ Fetching location...';
+
+  const geo = await getDeviceLocation_();
+  if (!geo) {
+    alert('Could not get GPS location. Please enable location permission and try again.');
+    btn.disabled = false;
+    btn.textContent = '📅 END DAY';
+    return;
+  }
+
+  const address = await reverseGeocode_(geo.lat, geo.lng);
+
+  try {
+    const res = await callApi('logGeoAttendance', {
+      type: 'END',
+      lat: geo.lat,
+      lng: geo.lng,
+      address: address
+    });
+
+    document.getElementById('att-out-location').textContent = res.address;
+    document.getElementById('att-out-time').textContent = `${res.date} ${res.time}`;
+
+    btn.textContent = '✅ Day Ended';
+  } catch (err) {
+    alert('Error ending day: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = '📅 END DAY';
+  }
+}
+
+async function initAttendanceWidget_() {
+  const startBtn = document.getElementById('btn-start-day');
+  const endBtn = document.getElementById('btn-end-day');
+  if (startBtn) startBtn.addEventListener('click', handleStartDay);
+  if (endBtn) endBtn.addEventListener('click', handleEndDay);
+
+  // Restore today's state on page load/refresh
+  try {
+    const status = await callApi('getTodayGeoStatus');
+    if (status.started) {
+      document.getElementById('att-in-location').textContent = status.start.address;
+      document.getElementById('att-in-time').textContent = `${status.start.date} ${status.start.time}`;
+      if (startBtn) { startBtn.disabled = true; startBtn.textContent = '✅ Day Started'; }
+      if (endBtn) { endBtn.disabled = false; endBtn.style.opacity = '1'; }
+    }
+    if (status.ended) {
+      document.getElementById('att-out-location').textContent = status.end.address;
+      document.getElementById('att-out-time').textContent = `${status.end.date} ${status.end.time}`;
+      if (endBtn) { endBtn.disabled = true; endBtn.textContent = '✅ Day Ended'; }
+    }
+  } catch (e) {
+    console.warn('Could not load attendance status:', e);
+  }
+}
+
+initAttendanceWidget_();
+
 init();
