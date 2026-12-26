@@ -38,7 +38,7 @@ async function init() {
     setupRouteTabs();
 
     await loadNurseWorkOrders();
-    await initAttendanceWidget();
+    await initAttendanceWidget_(); // ✅ single, correct attendance system only
   } catch (err) {
     console.error('Nurse Portal Init Error:', err);
     setHTML('route-list-container', `<p style="color:#dc2626; text-align:center; padding:20px 0;">Failed to load: ${err.message}</p>`);
@@ -46,9 +46,9 @@ async function init() {
 }
 
 // -------------------------------------------------------------
-// ATTENDANCE WIDGET CONTROLLER
+// ✅ ATTENDANCE WIDGET — SINGLE SOURCE OF TRUTH (logGeoAttendance based)
 // -------------------------------------------------------------
-async function getReverseGeocodedAddress_(lat, lng) {
+async function reverseGeocode_(lat, lng) {
   try {
     const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`);
     const data = await res.json();
@@ -58,118 +58,121 @@ async function getReverseGeocodedAddress_(lat, lng) {
   }
 }
 
-function formatAttDateTime_(isoString) {
-  if (!isoString) return '--';
-  const d = new Date(isoString);
-  return d.toLocaleString('sv-SE').replace(' ', ' ').slice(0, 19); // yyyy-MM-dd HH:mm:ss style
-}
-
-async function initAttendanceWidget() {
-  // Wire up the globe/magnifier fetch-location buttons
-  document.getElementById('btn-fetch-in-location')?.addEventListener('click', () => fetchAttendanceLocation('IN'));
-  document.getElementById('btn-fetch-out-location')?.addEventListener('click', () => fetchAttendanceLocation('OUT'));
-
-  // Wire up Start Day / End Day buttons
-  document.getElementById('btn-start-day')?.addEventListener('click', () => submitAttendance('IN'));
-  document.getElementById('btn-end-day')?.addEventListener('click', () => submitAttendance('OUT'));
-
-  // Load today's existing attendance status (in case nurse already started/ended day)
-  try {
-    const staffId = currentProfile ? (currentProfile.staff_id || currentProfile.userId) : '';
-    const status = await callApi('getTodayAttendanceStatus', { staffId });
-
-    if (status) {
-      if (status.inTime) {
-        setText('att-in-location', status.inLocation || status.inAddress || '--');
-        setText('att-in-time', formatAttDateTime_(status.inTime));
-        const startBtn = document.getElementById('btn-start-day');
-        if (startBtn) {
-          startBtn.disabled = true;
-          startBtn.textContent = '✓ Day Started';
-          startBtn.style.opacity = '0.7';
-        }
-      }
-      if (status.outTime) {
-        setText('att-out-location', status.outLocation || status.outAddress || '--');
-        setText('att-out-time', formatAttDateTime_(status.outTime));
-        const endBtn = document.getElementById('btn-end-day');
-        if (endBtn) {
-          endBtn.disabled = true;
-          endBtn.textContent = '✓ Day Ended';
-          endBtn.style.opacity = '0.7';
-        }
-      }
-    }
-  } catch (err) {
-    console.error('Failed to load today attendance status:', err);
-  }
-}
-
-async function fetchAttendanceLocation(type) {
-  const locId = type === 'IN' ? 'att-in-location' : 'att-out-location';
-  const timeId = type === 'IN' ? 'att-in-time' : 'att-out-time';
-  const btnId = type === 'IN' ? 'btn-fetch-in-location' : 'btn-fetch-out-location';
-  const fetchBtn = document.getElementById(btnId);
-
-  fetchBtn?.classList.add('loading');
-  setText(locId, 'Fetching location...');
+async function handleStartDay() {
+  const btn = document.getElementById('btn-start-day');
+  btn.disabled = true;
+  btn.textContent = '⏳ Fetching location...';
 
   const geo = await getDeviceLocation();
-
-  fetchBtn?.classList.remove('loading');
-
   if (!geo) {
-    setText(locId, 'Location permission denied. Please allow access.');
+    alert('Could not get GPS location. Please enable location permission and try again.');
+    btn.disabled = false;
+    btn.textContent = '📅 START DAY';
     return;
   }
 
-  const address = await getReverseGeocodedAddress_(geo.lat, geo.lng);
-  setText(locId, address);
+  const address = await reverseGeocode_(geo.lat, geo.lng);
 
-  const nowIso = new Date().toISOString();
-  setText(timeId, formatAttDateTime_(nowIso));
+  try {
+    const res = await callApi('logGeoAttendance', {
+      type: 'START',
+      lat: geo.lat,
+      lng: geo.lng,
+      address: address
+    });
 
-  if (type === 'IN') {
-    window._attInGeo = geo;
-    window._attInAddress = address;
-    window._attInTime = nowIso;
-    const btn = document.getElementById('btn-start-day');
-    if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
-  } else {
-    window._attOutGeo = geo;
-    window._attOutAddress = address;
-    window._attOutTime = nowIso;
-    const btn = document.getElementById('btn-end-day');
-    if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+    setText('att-in-location', res.address);
+    setText('att-in-time', `${res.date} ${res.time}`);
+
+    btn.classList.add('btn-done-blur');
+    btn.disabled = true;
+    btn.textContent = '📅 START DAY';
+
+    const endBtn = document.getElementById('btn-end-day');
+    if (endBtn) { endBtn.disabled = false; endBtn.style.opacity = '1'; }
+  } catch (err) {
+    alert('Error starting day: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = '📅 START DAY';
   }
 }
 
-async function submitAttendance(type) {
-  const btnId = type === 'IN' ? 'btn-start-day' : 'btn-end-day';
-  const btn = document.getElementById(btnId);
-  const originalText = btn ? btn.textContent : '';
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving...'; }
+async function handleEndDay() {
+  const btn = document.getElementById('btn-end-day');
+  btn.disabled = true;
+  btn.textContent = '⏳ Fetching location...';
+
+
+
+  const geo = await getDeviceLocation();
+  if (!geo) {
+    alert('Could not get GPS location. Please enable location permission and try again.');
+    btn.disabled = false;
+    btn.textContent = '📅 END DAY';
+    return;
+  }
+
+  const address = await reverseGeocode_(geo.lat, geo.lng);
 
   try {
-    const staffId = currentProfile ? (currentProfile.staff_id || currentProfile.userId) : '';
-    const geo = type === 'IN' ? window._attInGeo : window._attOutGeo;
-    const address = type === 'IN' ? window._attInAddress : window._attOutAddress;
-    const ts = type === 'IN' ? window._attInTime : window._attOutTime;
+    const res = await callApi('logGeoAttendance', {
+      type: 'END',
+      lat: geo.lat,
+      lng: geo.lng,
+      address: address
+    });
 
-    if (!geo) {
-      alert('Please fetch your location first by tapping the 🔍 icon.');
-      if (btn) { btn.disabled = false; btn.textContent = originalText; }
-      return;
+    setText('att-out-location', res.address);
+    setText('att-out-time', `${res.date} ${res.time}`);
+
+    btn.classList.add('btn-done-blur');
+    btn.disabled = true;
+    btn.textContent = '📅 END DAY';
+  } catch (err) {
+    alert('Error ending day: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = '📅 END DAY';
+  }
+}
+
+async function initAttendanceWidget_() {
+  const startBtn = document.getElementById('btn-start-day');
+  const endBtn = document.getElementById('btn-end-day');
+
+  if (startBtn) startBtn.addEventListener('click', handleStartDay);
+  if (endBtn) endBtn.addEventListener('click', handleEndDay);
+
+  // Default: End Day stays disabled until Start Day is confirmed done
+  if (endBtn) { endBtn.disabled = true; endBtn.style.opacity = '0.5'; }
+
+  try {
+    const status = await callApi('getTodayGeoStatus');
+
+    if (status.started) {
+      setText('att-in-location', status.start.address);
+      setText('att-in-time', `${status.start.date} ${status.start.time}`);
+
+      if (startBtn) {
+        startBtn.classList.add('btn-done-blur');
+        startBtn.disabled = true;
+      }
+      if (endBtn) {
+        endBtn.disabled = false;
+        endBtn.style.opacity = '1';
+      }
     }
 
-    const action = type === 'IN' ? 'startDay' : 'endDay';
-    await callApi(action, { staffId, geo, address, timestamp: ts });
+    if (status.ended) {
+      setText('att-out-location', status.end.address);
+      setText('att-out-time', `${status.end.date} ${status.end.time}`);
 
-    if (btn) btn.textContent = type === 'IN' ? '✓ Day Started' : '✓ Day Ended';
-    alert(type === 'IN' ? '✅ Day started successfully!' : '✅ Day ended successfully!');
-  } catch (err) {
-    alert('Attendance save failed: ' + err.message);
-    if (btn) { btn.disabled = false; btn.textContent = originalText; }
+      if (endBtn) {
+        endBtn.classList.add('btn-done-blur');
+        endBtn.disabled = true;
+      }
+    }
+  } catch (e) {
+    console.warn('Could not load attendance status:', e);
   }
 }
 
@@ -203,7 +206,7 @@ async function getDeviceLocation() {
     if (!navigator.geolocation) return resolve(null);
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve({ lat: pos.coords.latitude.toFixed(6), lng: pos.coords.longitude.toFixed(6), accuracy: Math.round(pos.coords.accuracy) }),
-      () => resolve(null), { enableHighAccuracy: true, timeout: 6000 }
+      () => resolve(null), { enableHighAccuracy: true, timeout: 8000 }
     );
   });
 }
@@ -277,13 +280,12 @@ async function loadNurseWorkOrders() {
     const staffId = currentProfile ? (currentProfile.staff_id || currentProfile.userId || '') : '';
     const data = await callApi('getNurseDashboard', { staffId: staffId });
 
-    // 1. Populate Nurse Profile Card
     currentStaffProfile = data.staffProfile || {};
-    const resolvedStaffId = currentStaffProfile.staff_id 
-      || currentStaffProfile.companion_id 
-      || currentStaffProfile.employee_id 
-      || currentStaffProfile.id 
-      || (currentProfile && (currentProfile.staff_id || currentProfile.userId)) 
+    const resolvedStaffId = currentStaffProfile.staff_id
+      || currentStaffProfile.companion_id
+      || currentStaffProfile.employee_id
+      || currentStaffProfile.id
+      || (currentProfile && (currentProfile.staff_id || currentProfile.userId))
       || 'STF-XXXX';
 
     setText('nurse-name-display', currentStaffProfile.full_name || 'Nurse');
@@ -300,7 +302,6 @@ async function loadNurseWorkOrders() {
       renderNurseAvatar(currentStaffProfile.photo_url);
     }
 
-    // 2. Keep all work orders (including COMPLETE & CLOSE)
     allWorkOrders = (data.workOrders || []);
     renderRouteList();
   } catch (err) {
@@ -443,7 +444,7 @@ function openCockpit(wo) {
   }
   activeWO = wo;
 
-setText('cockpit-senior-name', wo.senior_name || wo.senior_id);
+  setText('cockpit-senior-name', wo.senior_name || wo.senior_id);
   setText('cockpit-service-sub', `${wo.type === 'DoctorConsult' ? 'Doctor Teleconsult' : 'Home Visit'} • Today`);
   setText('family-request-notes', wo.notes || wo.care_notes || 'Routine wellness check & vitals monitoring.');
 
@@ -637,7 +638,7 @@ function setupAssessmentBmi() {
   heightInput.addEventListener('input', recalc);
 }
 
-function setupDoctorOptions() {
+  function setupDoctorOptions() {
   document.getElementById('btn-mark-consult')?.addEventListener('click', async () => {
     const notes = prompt('Enter brief summary of doctor consultation:');
     try {
@@ -676,180 +677,8 @@ function setupDoctorOptions() {
   });
 }
 
-
-
-
-async function initAttendanceWidget_() {
-  const startBtn = document.getElementById('btn-start-day');
-  const endBtn = document.getElementById('btn-end-day');
-
-  if (startBtn) startBtn.addEventListener('click', handleStartDay);
-  if (endBtn) endBtn.addEventListener('click', handleEndDay);
-
-  // Default: End Day stays disabled until Start Day is confirmed done
-  if (endBtn) { endBtn.disabled = true; endBtn.style.opacity = '0.5'; }
-
-  try {
-    const status = await callApi('getTodayGeoStatus');
-
-    if (status.started) {
-      document.getElementById('att-in-location').textContent = status.start.address;
-      document.getElementById('att-in-time').textContent = `${status.start.date} ${status.start.time}`;
-
-      if (startBtn) {
-        startBtn.classList.add('btn-done-blur');
-        startBtn.disabled = true;
-      }
-      if (endBtn) {
-        endBtn.disabled = false;
-        endBtn.style.opacity = '1';
-      }
-    }
-
-    if (status.ended) {
-      document.getElementById('att-out-location').textContent = status.end.address;
-      document.getElementById('att-out-time').textContent = `${status.end.date} ${status.end.time}`;
-
-      if (endBtn) {
-        endBtn.classList.add('btn-done-blur');
-        endBtn.disabled = true;
-      }
-    }
-  } catch (e) {
-    console.warn('Could not load attendance status:', e);
-  }
-}
-
-
-
-function getDeviceLocation_() {
-  return new Promise((resolve) => {
-    if (!navigator.geolocation) return resolve(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({
-        lat: pos.coords.latitude.toFixed(6),
-        lng: pos.coords.longitude.toFixed(6),
-        accuracy: Math.round(pos.coords.accuracy)
-      }),
-      () => resolve(null),
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
-  });
-}
-
-async function reverseGeocode_(lat, lng) {
-  try {
-    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`);
-    const data = await res.json();
-    return data.display_name || `${lat}, ${lng}`;
-  } catch (e) {
-    return `${lat}, ${lng}`;
-  }
-}
-
-async function handleStartDay() {
-  const btn = document.getElementById('btn-start-day');
-  btn.disabled = true;
-  btn.textContent = '⏳ Fetching location...';
-
-  const geo = await getDeviceLocation_();
-  if (!geo) {
-    alert('Could not get GPS location. Please enable location permission and try again.');
-    btn.disabled = false;
-    btn.textContent = '📅 START DAY';
-    return;
-  }
-
-  const address = await reverseGeocode_(geo.lat, geo.lng);
-
-  try {
-    const res = await callApi('logGeoAttendance', {
-      type: 'START',
-      lat: geo.lat,
-      lng: geo.lng,
-      address: address
-    });
-
-    document.getElementById('att-in-location').textContent = res.address;
-    document.getElementById('att-in-time').textContent = `${res.date} ${res.time}`;
-
-    btn.classList.add('btn-done-blur');
-    btn.disabled = true;
-    btn.textContent = '📅 START DAY';
-
-    const endBtn = document.getElementById('btn-end-day');
-    if (endBtn) { endBtn.disabled = false; endBtn.style.opacity = '1'; }
-
-
-  } catch (err) {
-    alert('Error starting day: ' + err.message);
-    btn.disabled = false;
-    btn.textContent = '📅 START DAY';
-  }
-}
-
-async function handleEndDay() {
-  const btn = document.getElementById('btn-end-day');
-  btn.disabled = true;
-  btn.textContent = '⏳ Fetching location...';
-
-  const geo = await getDeviceLocation_();
-  if (!geo) {
-    alert('Could not get GPS location. Please enable location permission and try again.');
-    btn.disabled = false;
-    btn.textContent = '📅 END DAY';
-    return;
-  }
-
-  const address = await reverseGeocode_(geo.lat, geo.lng);
-
-  try {
-    const res = await callApi('logGeoAttendance', {
-      type: 'END',
-      lat: geo.lat,
-      lng: geo.lng,
-      address: address
-    });
-
-    document.getElementById('att-out-location').textContent = res.address;
-    document.getElementById('att-out-time').textContent = `${res.date} ${res.time}`;
-
-    btn.classList.add('btn-done-blur');
-    btn.disabled = true;
-    btn.textContent = '📅 END DAY';
-
-  } catch (err) {
-    alert('Error ending day: ' + err.message);
-    btn.disabled = false;
-    btn.textContent = '📅 END DAY';
-  }
-}
-
-async function initAttendanceWidget_() {
-  const startBtn = document.getElementById('btn-start-day');
-  const endBtn = document.getElementById('btn-end-day');
-  if (startBtn) startBtn.addEventListener('click', handleStartDay);
-  if (endBtn) endBtn.addEventListener('click', handleEndDay);
-
-  // Restore today's state on page load/refresh
-  try {
-    const status = await callApi('getTodayGeoStatus');
-    if (status.started) {
-      document.getElementById('att-in-location').textContent = status.start.address;
-      document.getElementById('att-in-time').textContent = `${status.start.date} ${status.start.time}`;
-      if (startBtn) { startBtn.disabled = true; startBtn.textContent = '✅ Day Started'; }
-      if (endBtn) { endBtn.disabled = false; endBtn.style.opacity = '1'; }
-    }
-    if (status.ended) {
-      document.getElementById('att-out-location').textContent = status.end.address;
-      document.getElementById('att-out-time').textContent = `${status.end.date} ${status.end.time}`;
-      if (endBtn) { endBtn.disabled = true; endBtn.textContent = '✅ Day Ended'; }
-    }
-  } catch (e) {
-    console.warn('Could not load attendance status:', e);
-  }
-}
-
-initAttendanceWidget_();
-
+// -------------------------------------------------------------
+// APP ENTRY POINT — single call, no duplicates
+// -------------------------------------------------------------
 init();
+
