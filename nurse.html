@@ -46,6 +46,27 @@
       gap: 12px;
     }
 
+    .btn-done-blur {
+  opacity: 0.45;
+  filter: grayscale(40%);
+  pointer-events: none;
+  cursor: not-allowed;
+  position: relative;
+}
+.btn-done-blur::after {
+  content: '✅ Already Done';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.3);
+  font-weight: 800;
+  font-size: 13px;
+  border-radius: inherit;
+}
+
+
     /* TOP APP BAR */
     .app-header {
       display: flex;
