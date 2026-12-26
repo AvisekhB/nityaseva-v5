@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Care Visit Portal — Nityaseva</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    :root { --bg:#f2f5f2; --card-white:#fff; --text-main:#0f172a; --text-muted:#64748b; --purple-dark:#6b21a8; --timer-bg:#141f18; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+    body { background:var(--bg); display:flex; justify-content:center; padding:12px 10px 80px; min-height:100vh; }
+    .app-viewport { width:100%; max-width:440px; display:flex; flex-direction:column; gap:12px; }
+    .visit-card-item { background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:14px; margin-bottom:10px; cursor:pointer; }
+    .visit-card-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    .visit-senior-name { font-size:16px; font-weight:800; }
+    .visit-meta-row { font-size:12px; color:var(--text-muted); margin-top:3px; }
+    .status-badge { font-size:10px; font-weight:800; text-transform:uppercase; padding:3px 8px; border-radius:8px; }
+    .badge-scheduled { background:#fef3c7; color:#92400e; }
+    .badge-in_progress { background:#dbeafe; color:#1e40af; }
+    .badge-complete { background:#dcfce7; color:#166534; }
+    .sub-tabs-bar { display:flex; gap:6px; background:#f1f5f9; padding:4px; border-radius:12px; margin-bottom:14px; }
+    .sub-tab-btn { flex:1; padding:8px 10px; font-size:12px; font-weight:800; color:#64748b; background:transparent; border:none; border-radius:9px; cursor:pointer; }
+    .sub-tab-btn.active { background:#fff; color:var(--purple-dark); box-shadow:0 2px 6px rgba(0,0,0,0.08); }
+    .modal-sheet-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1000; display:flex; align-items:flex-end; justify-content:center; }
+    .modal-sheet { background:#fff; width:100%; max-width:440px; border-radius:28px 28px 0 0; padding:24px 20px 34px; max-height:90vh; overflow-y:auto; }
+    .modal-top-notch { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .modal-close-btn { background:#f1f5f9; border:none; width:28px; height:28px; border-radius:50%; cursor:pointer; }
+    .otp-input-field { width:100%; border:2px solid #cbd5e1; border-radius:16px; padding:14px; font-size:28px; font-weight:800; letter-spacing:10px; text-align:center; margin:16px 0; }
+    .btn-start-action { background:var(--purple-dark); color:#fff; width:100%; padding:15px; border-radius:16px; font-size:15px; font-weight:800; border:none; cursor:pointer; }
+    .live-timer-card { background:var(--timer-bg); color:#fff; border-radius:22px; padding:20px 18px; }
+    .timer-main-display { font-size:40px; font-weight:800; font-family:monospace; text-align:center; }
+    .btn-conclude-full { background:#dc2626; color:#fff; border:none; padding:15px; border-radius:16px; font-weight:800; width:100%; margin-top:10px; cursor:pointer; }
+    .form-group-mobile { margin-bottom:12px; }
+    .form-group-mobile label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; color:#475569; margin-bottom:5px; }
+    .form-group-mobile input, .form-group-mobile select, .form-group-mobile textarea {
+      width:100%; padding:10px 12px; border-radius:10px; border:1px solid #cbd5e1; font-size:14px;
+    }
+    .pref-tag { display:inline-flex; align-items:center; gap:6px; background:#f3e8ff; color:#6b21a8; padding:5px 10px; border-radius:20px; font-size:12px; font-weight:700; margin:3px 4px 0 0; }
+    .hidden { display:none !important; }
+    .checkbox-row { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:#334155; margin-bottom:10px; }
+  </style>
+</head>
+<body>
+  <div class="app-viewport">
+    <!-- PROFILE CARD -->
+    <div class="card" style="background:#6b21a8; color:#fff; border-radius:20px; padding:20px;">
+      <div style="display:flex; align-items:center; gap:15px;">
+        <div id="btn-cv-avatar" style="width:60px; height:60px; background:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:30px; overflow:hidden; cursor:pointer; flex-shrink:0;">
+          <span id="cv-avatar-text">💛</span>
+        </div>
+        <div>
+          <h2 id="cv-name-profile" style="margin:0; font-size:20px;">Loading...</h2>
+          <p id="cv-role-profile" style="font-size:12px; opacity:0.85; margin:3px 0 0 0;">ID: --</p>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:15px; font-size:12px;">
+        <div>Age: <span id="cv-age">--</span></div>
+        <div>Exp: <span id="cv-exp">--</span> yrs</div>
+        <div>Role: <span id="cv-role">--</span></div>
+        <div>Phone: <span id="cv-phone">--</span></div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE WIDGET -->
+    <div class="card" id="attendance-widget" style="padding:0; overflow:hidden; border-radius:20px;">
+      <div id="att-in-card" style="background:#f1f5f4; padding:24px 20px; text-align:center;">
+        <h3 style="color:#52b788; font-size:18px; font-weight:800; margin:0;">IN STATUS 🌍</h3>
+        <div style="text-align:left; margin-top:18px;">
+          <div style="font-weight:700; color:#334155; font-size:14px;">📍 Location</div>
+          <div id="att-in-location" style="color:#94a3b8; font-size:14px; margin:8px 0 10px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">Fetching location...</div>
+          <div style="font-weight:700; color:#334155; font-size:14px;">📅 Date/Time</div>
+          <div id="att-in-time" style="color:#94a3b8; font-size:14px; margin:8px 0 16px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">--</div>
+        </div>
+        <button id="btn-start-day" style="background:#8fc9a8; color:#fff; border:none; width:100%; padding:16px; border-radius:14px; font-size:15px; font-weight:800; cursor:pointer;">📅 START DAY</button>
+      </div>
+      <div id="att-out-card" style="background:#fff; padding:24px 20px; text-align:center; border-top:1px solid #f1f5f9;">
+        <h3 style="color:#dc2626; font-size:18px; font-weight:800; margin:0;">OUT STATUS 🌍</h3>
+        <div style="text-align:left; margin-top:18px;">
+          <div style="font-weight:700; color:#0f172a; font-size:14px;">📍 Location</div>
+          <div id="att-out-location" style="color:#94a3b8; font-size:14px; margin:8px 0 10px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">location</div>
+          <div style="font-weight:700; color:#0f172a; font-size:14px;">📅 Date/Time</div>
+          <div id="att-out-time" style="color:#94a3b8; font-size:14px; margin:8px 0 16px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">time date</div>
+        </div>
+        <button id="btn-end-day" disabled style="background:#dc2626; color:#fff; border:none; width:100%; padding:16px; border-radius:14px; font-size:15px; font-weight:800; cursor:pointer; opacity:0.5;">📅 END DAY</button>
+      </div>
+    </div>
+
+    <input type="file" id="cv-photo-input" accept="image/*" style="display:none;">
+
+    <div class="app-header" style="display:flex; justify-content:space-between; align-items:center;">
+      <div><h4 id="cv-name-display">Loading...</h4><small id="cv-id-display">--</small></div>
+      <button class="btn-logout-mini" id="btn-logout" style="background:#e2e8f0; border:none; color:#334155; padding:6px 12px; border-radius:20px; font-size:11px; font-weight:700; cursor:pointer;">Logout</button>
+    </div>
+
+    <div class="emergency-strip" style="background:#fef2f2; border:1px solid #fecaca; border-radius:14px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">
+      <span>🚨 Emergency Protocol (112)</span>
+      <button class="btn-sos-trigger" id="btn-sos-trigger" style="background:#dc2626; color:#fff; border:none; padding:6px 12px; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Trigger SOS</button>
+    </div>
+
+    <div class="route-card card">
+      <div class="route-card-title" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span style="font-weight:800; font-size:15px;">My Visits</span>
+        <span id="route-count-badge" style="background:#f3e8ff; color:#6b21a8; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:800;">0 Visits</span>
+      </div>
+      <div class="sub-tabs-bar">
+        <button class="sub-tab-btn active" id="cv-tab-pending" type="button">⏳ Pending / Active</button>
+        <button class="sub-tab-btn" id="cv-tab-complete" type="button">✅ Completed</button>
+      </div>
+      <div id="route-list-container"><p style="text-align:center; color:#94a3b8;">Loading visits...</p></div>
+    </div>
+  </div>
+
+  <!-- START VISIT MODAL -->
+  <div id="start-visit-overlay" class="modal-sheet-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-top-notch"><span style="background:#dbeafe; color:#1e40af; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:800;">🔒 OTP PROTECTED</span><button class="modal-close-btn" id="btn-close-start-sheet">✕</button></div>
+      <h3>Start Visit</h3>
+      <p style="color:var(--text-muted); font-size:13px;">Ask <strong id="start-sheet-senior-name">the senior</strong>'s family for their PIN.</p>
+      <input type="text" inputmode="numeric" maxlength="6" class="otp-input-field" id="input-start-code" placeholder="••••••">
+      <button class="btn-start-action" id="btn-verify-start">Start Visit</button>
+    </div>
+  </div>
+
+  <!-- COCKPIT MODAL -->
+  <div id="cockpit-overlay" class="modal-sheet-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-top-notch"><span style="background:#dbeafe; color:#1e40af; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:800;">🔒 VISIT ACTIVE</span><button class="modal-close-btn" id="btn-close-cockpit">✕</button></div>
+      <h2 id="cockpit-senior-name">Senior Name</h2>
+      <p id="cockpit-service-sub" style="color:var(--text-muted); font-size:13px; margin-bottom:10px;">Visit Type</p>
+
+      <div class="live-timer-card">
+        <div class="timer-main-display" id="live-timer-display">00:00:00</div>
+        <div style="text-align:center; font-size:11px; color:#94a3b8;" id="timer-started-at">started --:--</div>
+      </div>
+
+      <!-- SENIOR PREFERENCES (Emotional Care only) -->
+      <div id="preferences-box" class="card" style="margin-top:15px; padding:14px;">
+        <label style="font-weight:800; color:#6b21a8; font-size:12px;">💛 Known Preferences & Interests</label>
+        <div id="preferences-list" style="margin-top:8px;"><span style="color:#94a3b8; font-size:12px;">Loading...</span></div>
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <input type="text" id="new-preference-input" placeholder="Add a new preference..." style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+          <button id="btn-add-preference" style="background:#6b21a8; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Add</button>
+        </div>
+      </div>
+
+      <!-- VISIT REPORT FORM -->
+      <form id="care-visit-report-form" style="margin-top:15px;">
+        <div class="form-group-mobile">
+          <label>Duration (minutes)</label>
+          <input type="number" id="cvr-duration" placeholder="e.g. 45" required>
+        </div>
+
+        <!-- EMOTIONAL CARE FIELDS -->
+        <div id="emotional-fields">
+          <div class="form-group-mobile">
+            <label>Activity Engaged In</label>
+            <input type="text" id="cvr-activity" placeholder="e.g. Conversation, reading, music">
+          </div>
+          <div class="form-group-mobile">
+            <label>Mood Observed</label>
+            <select id="cvr-mood">
+              <option value="Happy">Happy / Cheerful</option>
+              <option value="Stable">Stable / Normal</option>
+              <option value="Withdrawn">Withdrawn / Quiet</option>
+              <option value="Sad">Sad / Low</option>
+              <option value="Agitated">Agitated / Restless</option>
+            </select>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="cvr-prolonged-low-mood">
+            <label for="cvr-prolonged-low-mood" style="margin:0;">⚠️ Prolonged low mood / serious concern — escalate to mental health professional</label>
+          </div>
+        </div>
+
+        <!-- CARE MANAGER FIELDS -->
+        <div id="care-manager-fields" class="hidden">
+          <div class="form-group-mobile">
+            <label>Daily Status Notes</label>
+            <textarea id="cvr-daily-status" rows="2" placeholder="Overall condition & care needs observed"></textarea>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="cvr-med-checked">
+            <label for="cvr-med-checked" style="margin:0;">Medication schedule checked</label>
+          </div>
+          <div class="form-group-mobile">
+            <label>Doctor Appointment Status</label>
+            <input type="text" id="cvr-doctor-appt" placeholder="e.g. Next consult scheduled 5 Jan">
+          </div>
+          <div class="form-group-mobile">
+            <label>Family Coordination Notes</label>
+            <textarea id="cvr-family-coord" rows="2" placeholder="Updates shared with / from family"></textarea>
+          </div>
+          <div class="form-group-mobile">
+            <label>Follow-up on Previous Issues</label>
+            <textarea id="cvr-followup" rows="2" placeholder="Status of previously logged concerns"></textarea>
+          </div>
+        </div>
+
+        <div class="form-group-mobile">
+          <label>Summary Notes (Mandatory)</label>
+          <textarea id="cvr-summary" rows="3" placeholder="Brief visit summary..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-start-action" style="background:#15803d;">💾 Save Visit Report</button>
+      </form>
+
+      <div class="card" style="margin-top:15px; border:1px solid #feb2b2; background:#fff5f5; padding:15px; border-radius:16px;">
+        <label style="font-weight:800; color:#991b1b; font-size:12px;">Cancel Visit</label>
+        <select id="cancel-reason-dropdown" style="margin:8px 0; width:100%; padding:8px; border-radius:8px; border:1px solid #cbd5e1;">
+          <option value="">-- Select Reason --</option>
+          <option value="Senior not available">Senior not available</option>
+          <option value="Senior not responding">Senior not responding</option>
+          <option value="Other">Other</option>
+        </select>
+        <button onclick="handleCancelBooking()" class="btn-conclude-full" style="background:#718096;">Cancel Visit</button>
+      </div>
+
+      <button class="btn-conclude-full" id="btn-open-end-code">🏁 Conclude Visit (End Code)</button>
+    </div>
+  </div>
+
+  <!-- END VISIT MODAL -->
+  <div id="end-visit-overlay" class="modal-sheet-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-top-notch"><span style="background:#fee2e2; color:#991b1b; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:800;">🏁 CONCLUDE</span><button class="modal-close-btn" id="btn-close-end-sheet">✕</button></div>
+      <h3>End Visit</h3>
+      <p style="color:var(--text-muted); font-size:13px;">Ask the family for the <strong>End Code</strong>.</p>
+      <input type="text" inputmode="numeric" maxlength="6" class="otp-input-field" id="input-end-code" placeholder="••••••">
+      <button class="btn-start-action" style="background:#dc2626;" id="btn-verify-end">Complete & Close Visit</button>
+    </div>
+  </div>
+
+  <!-- SOS MODAL -->
+  <div id="sos-modal" class="modal-sheet-overlay hidden">
+    <div class="modal-sheet" style="text-align:center;">
+      <div style="font-size:50px;">🚨</div>
+      <h3 style="color:#dc2626;">Confirm Emergency SOS</h3>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:15px;">
+        <a href="tel:112" class="btn-start-action" style="background:#dc2626; text-decoration:none;">📞 Call 112 Now</a>
+        <button class="btn-start-action" id="btn-confirm-sos">🚨 Alert Control Room (GPS)</button>
+        <button id="btn-cancel-sos" style="background:transparent; border:none; cursor:pointer; padding:8px;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/carevisit.js"></script>
+</body>
+</html>
