@@ -678,6 +678,50 @@ function setupDoctorOptions() {
 
 
 
+
+async function initAttendanceWidget_() {
+  const startBtn = document.getElementById('btn-start-day');
+  const endBtn = document.getElementById('btn-end-day');
+
+  if (startBtn) startBtn.addEventListener('click', handleStartDay);
+  if (endBtn) endBtn.addEventListener('click', handleEndDay);
+
+  // Default: End Day stays disabled until Start Day is confirmed done
+  if (endBtn) { endBtn.disabled = true; endBtn.style.opacity = '0.5'; }
+
+  try {
+    const status = await callApi('getTodayGeoStatus');
+
+    if (status.started) {
+      document.getElementById('att-in-location').textContent = status.start.address;
+      document.getElementById('att-in-time').textContent = `${status.start.date} ${status.start.time}`;
+
+      if (startBtn) {
+        startBtn.classList.add('btn-done-blur');
+        startBtn.disabled = true;
+      }
+      if (endBtn) {
+        endBtn.disabled = false;
+        endBtn.style.opacity = '1';
+      }
+    }
+
+    if (status.ended) {
+      document.getElementById('att-out-location').textContent = status.end.address;
+      document.getElementById('att-out-time').textContent = `${status.end.date} ${status.end.time}`;
+
+      if (endBtn) {
+        endBtn.classList.add('btn-done-blur');
+        endBtn.disabled = true;
+      }
+    }
+  } catch (e) {
+    console.warn('Could not load attendance status:', e);
+  }
+}
+
+
+
 function getDeviceLocation_() {
   return new Promise((resolve) => {
     if (!navigator.geolocation) return resolve(null);
