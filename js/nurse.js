@@ -773,9 +773,14 @@ async function handleStartDay() {
     document.getElementById('att-in-location').textContent = res.address;
     document.getElementById('att-in-time').textContent = `${res.date} ${res.time}`;
 
-    btn.textContent = '✅ Day Started';
+    btn.classList.add('btn-done-blur');
+    btn.disabled = true;
+    btn.textContent = '📅 START DAY';
+
     const endBtn = document.getElementById('btn-end-day');
     if (endBtn) { endBtn.disabled = false; endBtn.style.opacity = '1'; }
+
+
   } catch (err) {
     alert('Error starting day: ' + err.message);
     btn.disabled = false;
@@ -809,7 +814,10 @@ async function handleEndDay() {
     document.getElementById('att-out-location').textContent = res.address;
     document.getElementById('att-out-time').textContent = `${res.date} ${res.time}`;
 
-    btn.textContent = '✅ Day Ended';
+    btn.classList.add('btn-done-blur');
+    btn.disabled = true;
+    btn.textContent = '📅 END DAY';
+
   } catch (err) {
     alert('Error ending day: ' + err.message);
     btn.disabled = false;
