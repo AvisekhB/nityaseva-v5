@@ -1068,6 +1068,148 @@ loadCompanionCatalogForBookTab();
 
 
 
+// -------------------------------------------------------------
+// STEP 2 + 3: Job label click → Price popup → Booking form
+// -------------------------------------------------------------
+let activeCategoryName = '';
+
+// Replace the old job-click handler inside the category-click listener with this:
+document.querySelectorAll('.fam-category-item').forEach(item => {
+  item.addEventListener('click', async () => {
+    const category = item.getAttribute('data-cat');
+    activeCategoryName = category;
+    if (!companionCatalog) await loadCompanionCatalogForBookTab();
+
+    const group = companionCatalog[category];
+    const jobListHeading = document.getElementById('fam-job-list-heading');
+    const jobListItems = document.getElementById('fam-job-list-items');
+    const jobListBox = document.getElementById('fam-job-list');
+
+    if (jobListHeading) jobListHeading.textContent = category;
+
+    if (!group || !group.jobs || group.jobs.length === 0) {
+      jobListItems.innerHTML = '<p style="color:#94a3b8; font-size:12px; text-align:center; padding:16px 0;">No jobs available in this category.</p>';
+    } else {
+      jobListItems.innerHTML = group.jobs.map(job => `
+        <div class="fam-job-card" data-key="${job.key}">
+          <div>
+            <div class="fam-job-title">${job.label}</div>
+            <div class="fam-job-price">From ₹${job.base_price} / hour</div>
+          </div>
+          <div class="fam-job-arrow">›</div>
+        </div>
+      `).join('');
+
+      jobListItems.querySelectorAll('.fam-job-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const job = group.jobs.find(j => j.key === card.getAttribute('data-key'));
+          if (job) openPricePopup(job, group.category);
+        });
+      });
+    }
+
+    jobListBox.classList.add('open');
+    jobListBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+document.getElementById('btn-close-job-list')?.addEventListener('click', () => {
+  document.getElementById('fam-job-list')?.classList.remove('open');
+});
+
+// ---- STEP 2: PRICE POPUP ----
+function openPricePopup(job, categoryLabel) {
+  activeBookingJob = job;
+  activeBookingJob._categoryLabel = categoryLabel;
+
+  setText('price-popup-job-title', job.label);
+  setText('price-tile-1', `₹${job.base_price}`);
+  setText('price-tile-2', `₹${job.price_2hr}`);
+  setText('price-tile-3', `₹${job.price_3hr}`);
+  setText('price-tile-4', `₹${job.price_4hr}`);
+
+  document.getElementById('fam-price-popup-overlay')?.classList.remove('hidden');
+}
+
+document.getElementById('btn-close-price-popup')?.addEventListener('click', () => {
+  document.getElementById('fam-price-popup-overlay')?.classList.add('hidden');
+});
+
+document.querySelectorAll('.fam-price-tile').forEach(tile => {
+  tile.addEventListener('click', () => {
+    activeBookingHours = Number(tile.getAttribute('data-hr'));
+    document.getElementById('fam-price-popup-overlay')?.classList.add('hidden');
+    openBookingSheet();
+  });
+});
+
+// ---- STEP 3: STANDARD BOOKING FORM ----
+function openBookingSheet() {
+  const job = activeBookingJob;
+  if (!job) return;
+
+  setText('booking-sheet-job-title', activeCategoryName);
+  setText('booking-ctx-category-label', `${activeCategoryName} category`);
+  setText('booking-ctx-category', job._categoryLabel || '');
+  setText('booking-ctx-job-label', `${activeCategoryName} label`);
+  setText('booking-ctx-job', job.label);
+
+  const priceMap = { 1: 'base_price', 2: 'price_2hr', 3: 'price_3hr', 4: 'price_4hr' };
+  const durationLabel = { 1: '1 hour', 2: '2 hours', 3: '3 hours', 4: '4 hours' };
+  const price = job[priceMap[activeBookingHours]] || job.base_price;
+
+  setText('booking-ctx-duration', durationLabel[activeBookingHours]);
+  setText('booking-ctx-price', `₹${price}`);
+
+  // Default scheduled time: now + 2 hours, rounded to next 15 min
+  const d = new Date(Date.now() + 2 * 60 * 60 * 1000);
+  d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
+  const localIso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const scheduledInput = document.getElementById('booking-scheduled-at');
+  if (scheduledInput) scheduledInput.value = localIso;
+
+  const pickupTypes = ['MEDICINE_PICKUP', 'GROCERIES_FRUIT', 'BILL_PARCEL'];
+  const itemsWrapper = document.getElementById('booking-items-wrapper');
+  if (itemsWrapper) itemsWrapper.style.display = pickupTypes.includes(job.key) ? 'block' : 'none';
+
+  document.getElementById('booking-destination').value = '';
+  document.getElementById('booking-items-list').value = '';
+  document.getElementById('booking-notes').value = '';
+
+  document.getElementById('fam-booking-sheet-overlay')?.classList.remove('hidden');
+}
+
+document.getElementById('btn-close-booking-sheet')?.addEventListener('click', () => {
+  document.getElementById('fam-booking-sheet-overlay')?.classList.add('hidden');
+});
+
+// ---- ADD TO CART ----
+document.getElementById('btn-confirm-booking')?.addEventListener('click', () => {
+  if (!activeBookingJob) return;
+
+  const scheduledAt = document.getElementById('booking-scheduled-at')?.value;
+  if (!scheduledAt) return alert('Please select a scheduled date & time.');
+
+  const priceMap = { 1: 'base_price', 2: 'price_2hr', 3: 'price_3hr', 4: 'price_4hr' };
+  const price = activeBookingJob[priceMap[activeBookingHours]] || activeBookingJob.base_price;
+
+  familyCart.push({
+    cartId: 'CART-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    key: activeBookingJob.key,
+    label: activeBookingJob.label,
+    hours: activeBookingHours,
+    price: price,
+    scheduledAt: new Date(scheduledAt).toISOString(),
+    destination: document.getElementById('booking-destination').value.trim(),
+    itemsList: document.getElementById('booking-items-list').value.trim(),
+    travelPayer: document.getElementById('booking-travel-payer').value,
+    notes: document.getElementById('booking-notes').value.trim()
+  });
+
+  updateCartBadge();
+  document.getElementById('fam-booking-sheet-overlay')?.classList.add('hidden');
+  alert(`✅ Added to cart: ${activeBookingJob.label} (${activeBookingHours}hr) — ₹${price}`);
+});
 
 
 
