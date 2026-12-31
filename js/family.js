@@ -694,48 +694,6 @@ document.getElementById('companion-type')?.addEventListener('change', (e) => {
   }
 });
 
-document.getElementById('companion-request-form')?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const resultDiv = document.getElementById('companion-result');
-  const btn = e.target.querySelector('button[type="submit"]');
-
-  if (btn) { btn.disabled = true; btn.textContent = 'Submitting Request...'; }
-
-  try {
-    const companionType = document.getElementById('companion-type').value;
-    if (!companionType) {
-      alert('Please select a service type.');
-      return;
-    }
-
-    const res = await callApi('createCompanionServiceRequest', {
-      seniorId: currentSeniorId,
-      companionType: companionType,
-      destination: document.getElementById('companion-destination').value.trim(),
-      requestedDate: document.getElementById('companion-date').value,
-      pickupTime: document.getElementById('companion-pickup-time').value,
-      itemsList: document.getElementById('companion-items-list').value.trim(),
-      travelPayer: document.getElementById('companion-travel-payer').value,
-      notes: document.getElementById('companion-notes').value.trim(),
-      familyContact: currentProfile?.email || ''
-    });
-
-    resultDiv.className = 'message success';
-    resultDiv.innerHTML = `✅ <strong>Request Submitted!</strong> Service ID: <code>${res.serviceId}</code><br>Estimated Price: ₹${res.estimatedPrice} <em>(illustrative, subject to final confirmation)</em>`;
-    resultDiv.classList.remove('hidden');
-
-    e.target.reset();
-    document.getElementById('companion-items-wrapper').style.display = 'none';
-    await loadCompanionServicesForFamily();
-
-  } catch (err) {
-    resultDiv.className = 'message error';
-    resultDiv.textContent = 'Error: ' + err.message;
-    resultDiv.classList.remove('hidden');
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'Request Companion Service'; }
-  }
-});
 
 async function loadCompanionServicesForFamily() {
   const tbody = document.querySelector('#family-companion-table tbody');
