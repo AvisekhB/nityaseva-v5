@@ -613,3 +613,16 @@ table th {
 .fam-reminder-title { font-size: 14px; font-weight: 800; color: #0f172a; }
 .fam-reminder-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
 
+.fam-cart-btn { position: relative; background: #2d6a4f; border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.fam-cart-badge { position: absolute; top: -4px; right: -4px; background: #dc2626; color: #fff; font-size: 9px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0 3px; }
+
+.fam-cart-drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1001; display: flex; align-items: flex-end; justify-content: center; }
+.fam-cart-drawer-overlay.hidden { display: none; }
+.fam-cart-drawer { background: #fff; width: 100%; max-width: 480px; border-radius: 26px 26px 0 0; padding: 20px 18px 28px; max-height: 85vh; overflow-y: auto; position: relative; }
+.fam-cart-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.fam-cart-item-title { font-size: 13px; font-weight: 800; color: #0f172a; }
+.fam-cart-item-meta { font-size: 11px; color: #64748b; margin-top: 3px; }
+.fam-cart-item-price { font-size: 13px; font-weight: 800; color: #0f172a; white-space: nowrap; }
+.fam-cart-remove-btn { background: #fee2e2; color: #dc2626; border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 12px; flex-shrink: 0; }
+.fam-cart-total-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 2px dashed #e2e8f0; margin-top: 10px; font-size: 16px; font-weight: 800; color: #0f172a; }
+.fam-cart-empty { text-align: center; color: #94a3b8; font-size: 13px; padding: 30px 0; }
