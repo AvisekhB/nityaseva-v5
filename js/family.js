@@ -943,11 +943,256 @@ document.getElementById('btn-confirm-booking')?.addEventListener('click', async 
 loadCompanionCatalogForBookTab();
 
 
+loadMyHospitalServices();
 
 
 
+// -------------------------------------------------------------
+// CART SYSTEM: Add to Cart → Review → Purchase
+// -------------------------------------------------------------
+let companionCatalog = null;
+let activeBookingJob = null;
+let activeBookingHours = 1;
+let familyCart = [];
 
+async function loadCompanionCatalogForBookTab() {
+  try {
+    companionCatalog = await callApi('getCompanionServiceTypes');
+  } catch (err) {
+    console.error('Failed to load companion catalog:', err);
+    companionCatalog = {};
+  }
+}
 
+document.querySelectorAll('.fam-category-item').forEach(item => {
+  item.addEventListener('click', async () => {
+    const category = item.getAttribute('data-cat');
+    if (!companionCatalog) await loadCompanionCatalogForBookTab();
+
+    const group = companionCatalog[category];
+    const jobListHeading = document.getElementById('fam-job-list-heading');
+    const jobListItems = document.getElementById('fam-job-list-items');
+    const jobListBox = document.getElementById('fam-job-list');
+
+    if (jobListHeading) jobListHeading.textContent = category;
+
+    if (!group || !group.jobs || group.jobs.length === 0) {
+      jobListItems.innerHTML = '<p style="color:#94a3b8; font-size:12px; text-align:center; padding:16px 0;">No jobs available in this category.</p>';
+    } else {
+      jobListItems.innerHTML = group.jobs.map(job => `
+        <div class="fam-job-card" data-key="${job.key}">
+          <div>
+            <div class="fam-job-title">${job.label}</div>
+            <div class="fam-job-price">From ₹${job.base_price} / hour</div>
+          </div>
+          <div class="fam-job-arrow">›</div>
+        </div>
+      `).join('');
+
+      jobListItems.querySelectorAll('.fam-job-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const job = group.jobs.find(j => j.key === card.getAttribute('data-key'));
+          if (job) openBookingSheet(job);
+        });
+      });
+    }
+
+    jobListBox.classList.add('open');
+    jobListBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+document.getElementById('btn-close-job-list')?.addEventListener('click', () => {
+  document.getElementById('fam-job-list')?.classList.remove('open');
+});
+
+function openBookingSheet(job) {
+  activeBookingJob = job;
+  activeBookingHours = 1;
+
+  setText('booking-sheet-job-title', job.label);
+  setText('booking-sheet-price', `₹${job.base_price}`);
+
+  document.querySelectorAll('.fam-duration-pill').forEach(p => p.classList.remove('active'));
+  document.querySelector('.fam-duration-pill[data-hr="1"]')?.classList.add('active');
+
+  const pickupTypes = ['MEDICINE_PICKUP', 'GROCERIES_FRUIT', 'BILL_PARCEL'];
+  const itemsWrapper = document.getElementById('booking-items-wrapper');
+  if (itemsWrapper) itemsWrapper.style.display = pickupTypes.includes(job.key) ? 'block' : 'none';
+
+  document.getElementById('booking-destination').value = '';
+  document.getElementById('booking-date').value = '';
+  document.getElementById('booking-pickup-time').value = '';
+  document.getElementById('booking-items-list').value = '';
+  document.getElementById('booking-notes').value = '';
+
+  document.getElementById('fam-booking-sheet-overlay')?.classList.remove('hidden');
+}
+
+document.getElementById('btn-close-booking-sheet')?.addEventListener('click', () => {
+  document.getElementById('fam-booking-sheet-overlay')?.classList.add('hidden');
+});
+
+document.querySelectorAll('.fam-duration-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.fam-duration-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    activeBookingHours = Number(pill.getAttribute('data-hr'));
+
+    if (activeBookingJob) {
+      const priceMap = { 1: 'base_price', 2: 'price_2hr', 3: 'price_3hr', 4: 'price_4hr' };
+      const price = activeBookingJob[priceMap[activeBookingHours]] || activeBookingJob.base_price;
+      setText('booking-sheet-price', `₹${price}`);
+    }
+  });
+});
+
+// ---- ADD TO CART (replaces direct booking) ----
+document.getElementById('btn-confirm-booking')?.addEventListener('click', () => {
+  if (!activeBookingJob) return;
+
+  const priceMap = { 1: 'base_price', 2: 'price_2hr', 3: 'price_3hr', 4: 'price_4hr' };
+  const price = activeBookingJob[priceMap[activeBookingHours]] || activeBookingJob.base_price;
+
+  familyCart.push({
+    cartId: 'CART-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    key: activeBookingJob.key,
+    label: activeBookingJob.label,
+    hours: activeBookingHours,
+    price: price,
+    destination: document.getElementById('booking-destination').value.trim(),
+    requestedDate: document.getElementById('booking-date').value,
+    pickupTime: document.getElementById('booking-pickup-time').value,
+    itemsList: document.getElementById('booking-items-list').value.trim(),
+    travelPayer: document.getElementById('booking-travel-payer').value,
+    notes: document.getElementById('booking-notes').value.trim()
+  });
+
+  updateCartBadge();
+  document.getElementById('fam-booking-sheet-overlay')?.classList.add('hidden');
+  alert(`✅ Added to cart: ${activeBookingJob.label} (${activeBookingHours}hr) — ₹${price}`);
+});
+
+function updateCartBadge() {
+  const badge = document.getElementById('fam-cart-count');
+  if (!badge) return;
+  if (familyCart.length === 0) {
+    badge.classList.add('hidden');
+  } else {
+    badge.classList.remove('hidden');
+    badge.textContent = familyCart.length;
+  }
+}
+
+// ---- CART DRAWER ----
+document.getElementById('btn-open-cart')?.addEventListener('click', () => {
+  renderCartDrawer();
+  document.getElementById('fam-cart-drawer-overlay')?.classList.remove('hidden');
+});
+
+document.getElementById('btn-close-cart')?.addEventListener('click', () => {
+  document.getElementById('fam-cart-drawer-overlay')?.classList.add('hidden');
+});
+
+function renderCartDrawer() {
+  const container = document.getElementById('fam-cart-items');
+  const totalEl = document.getElementById('fam-cart-total');
+  if (!container) return;
+
+  if (familyCart.length === 0) {
+    container.innerHTML = '<div class="fam-cart-empty">Your cart is empty.<br>Add a service from the Book tab.</div>';
+    setText('fam-cart-total', '₹0');
+    return;
+  }
+
+  container.innerHTML = familyCart.map(item => `
+    <div class="fam-cart-item" data-cart-id="${item.cartId}">
+      <div>
+        <div class="fam-cart-item-title">${item.label}</div>
+        <div class="fam-cart-item-meta">${item.hours} hr${item.destination ? ' • ' + item.destination : ''}${item.requestedDate ? ' • ' + item.requestedDate : ''}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="fam-cart-item-price">₹${item.price}</span>
+        <button class="fam-cart-remove-btn" data-remove="${item.cartId}">✕</button>
+      </div>
+    </div>
+  `).join('');
+
+  const total = familyCart.reduce((sum, i) => sum + Number(i.price), 0);
+  setText('fam-cart-total', `₹${total}`);
+
+  container.querySelectorAll('.fam-cart-remove-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-remove');
+      familyCart = familyCart.filter(i => i.cartId !== id);
+      updateCartBadge();
+      renderCartDrawer();
+    });
+  });
+}
+
+// ---- PLACE ORDER: submits each cart item as a real booking ----
+document.getElementById('btn-place-order')?.addEventListener('click', async () => {
+  if (familyCart.length === 0) return alert('Your cart is empty.');
+
+  const btn = document.getElementById('btn-place-order');
+  btn.disabled = true;
+  btn.textContent = `Placing ${familyCart.length} order(s)...`;
+
+  const results = [];
+  const failures = [];
+
+  for (const item of familyCart) {
+    try {
+        const res = await callApi('createCompanionServiceRequest', {
+        seniorId: currentSeniorId,
+        companionType: item.key,
+        durationHours: item.hours,
+        destination: item.destination,
+        requestedDate: item.requestedDate,
+        pickupTime: item.pickupTime,
+        itemsList: item.itemsList,
+        travelPayer: item.travelPayer,
+        notes: item.notes,
+        familyContact: currentProfile?.email || ''
+      });
+      results.push({ label: item.label, serviceId: res.serviceId, price: res.estimatedPrice });
+    } catch (err) {
+      failures.push({ label: item.label, error: err.message });
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Place Order';
+
+  if (results.length > 0) {
+    const total = results.reduce((sum, r) => sum + Number(r.price), 0);
+    const summary = results.map(r => `• ${r.label} — ${r.serviceId} (₹${r.price})`).join('\n');
+    alert(`✅ Order Placed!\n\n${summary}\n\nTotal: ₹${total}`);
+  }
+
+  if (failures.length > 0) {
+    const failSummary = failures.map(f => `• ${f.label}: ${f.error}`).join('\n');
+    alert(`⚠️ Some items failed to book:\n\n${failSummary}`);
+  }
+
+  // Clear only the successfully booked items; keep failed ones in cart for retry
+  const successLabels = results.map(r => r.label);
+  familyCart = familyCart.filter(i => !successLabels.includes(i.label) || failures.some(f => f.label === i.label));
+  // Simpler and safer: if everything succeeded, just clear the cart entirely
+  if (failures.length === 0) familyCart = [];
+
+  updateCartBadge();
+  renderCartDrawer();
+
+  if (results.length > 0) {
+    document.getElementById('fam-cart-drawer-overlay')?.classList.add('hidden');
+    await loadCompanionServicesForFamily();
+  }
+});
+
+loadCompanionCatalogForBookTab();
+  
 
 
 
@@ -961,7 +1206,7 @@ loadCompanionCatalogForBookTab();
 // loadCompanionServicesForFamily();
 
 // Call this wherever your family.js already loads the dashboard
-loadMyHospitalServices();
+
 
 init();
 
