@@ -786,6 +786,177 @@ async function loadCompanionServicesForFamily() {
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+// -------------------------------------------------------------
+// APP-SHELL: Bottom nav tab switching
+// -------------------------------------------------------------
+document.querySelectorAll('.fam-nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.fam-nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.fam-tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.getAttribute('data-tab'))?.classList.add('active');
+  });
+});
+
+// -------------------------------------------------------------
+// APP-SHELL: Category grid → Job list → Booking sheet
+// -------------------------------------------------------------
+let companionCatalog = null;
+let activeBookingJob = null;
+let activeBookingHours = 1;
+
+async function loadCompanionCatalogForBookTab() {
+  try {
+    companionCatalog = await callApi('getCompanionServiceTypes');
+  } catch (err) {
+    console.error('Failed to load companion catalog:', err);
+    companionCatalog = {};
+  }
+}
+
+document.querySelectorAll('.fam-category-item').forEach(item => {
+  item.addEventListener('click', async () => {
+    const category = item.getAttribute('data-cat');
+    if (!companionCatalog) await loadCompanionCatalogForBookTab();
+
+    const group = companionCatalog[category];
+    const jobListHeading = document.getElementById('fam-job-list-heading');
+    const jobListItems = document.getElementById('fam-job-list-items');
+    const jobListBox = document.getElementById('fam-job-list');
+
+    if (jobListHeading) jobListHeading.textContent = category;
+
+    if (!group || !group.jobs || group.jobs.length === 0) {
+      jobListItems.innerHTML = '<p style="color:#94a3b8; font-size:12px; text-align:center; padding:16px 0;">No jobs available in this category.</p>';
+    } else {
+      jobListItems.innerHTML = group.jobs.map(job => `
+        <div class="fam-job-card" data-key="${job.key}">
+          <div>
+            <div class="fam-job-title">${job.label}</div>
+            <div class="fam-job-price">From ₹${job.base_price} / hour</div>
+          </div>
+          <div class="fam-job-arrow">›</div>
+        </div>
+      `).join('');
+
+      jobListItems.querySelectorAll('.fam-job-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const job = group.jobs.find(j => j.key === card.getAttribute('data-key'));
+          if (job) openBookingSheet(job);
+        });
+      });
+    }
+
+    jobListBox.classList.add('open');
+    jobListBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+document.getElementById('btn-close-job-list')?.addEventListener('click', () => {
+  document.getElementById('fam-job-list')?.classList.remove('open');
+});
+
+function openBookingSheet(job) {
+  activeBookingJob = job;
+  activeBookingHours = 1;
+
+  setText('booking-sheet-job-title', job.label);
+  setText('booking-sheet-price', `₹${job.base_price}`);
+
+  document.querySelectorAll('.fam-duration-pill').forEach(p => p.classList.remove('active'));
+  document.querySelector('.fam-duration-pill[data-hr="1"]')?.classList.add('active');
+
+  const pickupTypes = ['MEDICINE_PICKUP', 'GROCERIES_FRUIT', 'BILL_PARCEL'];
+  const itemsWrapper = document.getElementById('booking-items-wrapper');
+  if (itemsWrapper) itemsWrapper.style.display = pickupTypes.includes(job.key) ? 'block' : 'none';
+
+  document.getElementById('booking-destination').value = '';
+  document.getElementById('booking-date').value = '';
+  document.getElementById('booking-pickup-time').value = '';
+  document.getElementById('booking-items-list').value = '';
+  document.getElementById('booking-notes').value = '';
+
+  document.getElementById('fam-booking-sheet-overlay')?.classList.remove('hidden');
+}
+
+document.getElementById('btn-close-booking-sheet')?.addEventListener('click', () => {
+  document.getElementById('fam-booking-sheet-overlay')?.classList.add('hidden');
+});
+
+document.querySelectorAll('.fam-duration-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.fam-duration-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    activeBookingHours = Number(pill.getAttribute('data-hr'));
+
+    if (activeBookingJob) {
+      const priceMap = { 1: 'base_price', 2: 'price_2hr', 3: 'price_3hr', 4: 'price_4hr' };
+      const price = activeBookingJob[priceMap[activeBookingHours]] || activeBookingJob.base_price;
+      setText('booking-sheet-price', `₹${price}`);
+    }
+  });
+});
+
+document.getElementById('btn-confirm-booking')?.addEventListener('click', async () => {
+  if (!activeBookingJob) return;
+  const btn = document.getElementById('btn-confirm-booking');
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+
+  try {
+    const res = await callApi('createCompanionServiceRequest', {
+      seniorId: currentSeniorId,
+      companionType: activeBookingJob.key,
+      durationHours: activeBookingHours,
+      destination: document.getElementById('booking-destination').value.trim(),
+      requestedDate: document.getElementById('booking-date').value,
+      pickupTime: document.getElementById('booking-pickup-time').value,
+      itemsList: document.getElementById('booking-items-list').value.trim(),
+      travelPayer: document.getElementById('booking-travel-payer').value,
+      notes: document.getElementById('booking-notes').value.trim(),
+      familyContact: currentProfile?.email || ''
+    });
+
+    alert(`✅ Booking Confirmed!\nService ID: ${res.serviceId}\nEstimated Price: ₹${res.estimatedPrice}`);
+    document.getElementById('fam-booking-sheet-overlay')?.classList.add('hidden');
+    document.getElementById('fam-job-list')?.classList.remove('open');
+    await loadCompanionServicesForFamily();
+  } catch (err) {
+    alert('Booking error: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Confirm Booking';
+  }
+});
+
+loadCompanionCatalogForBookTab();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Call this inside your existing loadDashboard() function in family.js
 // loadCompanionServicesForFamily();
 
