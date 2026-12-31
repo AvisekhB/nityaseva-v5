@@ -440,10 +440,31 @@
     <div class="form-group"><label>Additional Notes</label><textarea id="booking-notes" rows="2" placeholder="Special instructions"></textarea></div>
 
     <p style="font-size:10px; color:#94a3b8; margin-bottom:12px;">⏱️ Running over is ₹100 per 30 minutes, paid after the visit.</p>
-    <button id="btn-confirm-booking" style="width:100%;">Confirm Booking</button>
+        <button id="btn-confirm-booking" style="width:100%;">🛒 Add to Cart</button>
+
   </div>
 </div>
 
+<!-- ============== CART DRAWER ============== -->
+<div id="fam-cart-drawer-overlay" class="fam-cart-drawer-overlay hidden">
+  <div class="fam-cart-drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="margin:0;">🛒 Your Cart</h3>
+      <button class="fam-sheet-close" id="btn-close-cart" style="position:static;">✕</button>
+    </div>
+    <div id="fam-cart-items"></div>
+    <div class="fam-cart-total-row">
+      <span>Total</span>
+      <span id="fam-cart-total">₹0</span>
+    </div>
+    <button id="btn-place-order" style="width:100%; margin-top:12px;">Place Order</button>
+  </div>
+</div>
+
+
+
+
+  
 <!-- ============== WALLET MODAL ============== -->
 <div id="wallet-modal" class="wallet-modal-overlay hidden">
   <div class="wallet-pass-card">
