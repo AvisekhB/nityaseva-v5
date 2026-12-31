@@ -708,13 +708,25 @@ async function loadCompanionServicesForFamily() {
     }
 
     const typeLabels = {
-      'OUTINGS': 'Outings',
-      'BANK_WORK': 'Bank Work',
-      'HOSPITAL_TRIP': 'Hospital Trip',
-      'SHOPPING_GROCERIES': 'Shopping/Groceries',
-      'RAILWAY_BUS_DROP': 'Railway/Bus Drop',
-      'MEDICINE_PICKUP': 'Medicine Pickup',
-      'MEDICAL_REPORT_PICKUP': 'Report Pickup'
+      'HOSPITAL_CLINIC': 'Hospital or clinic',
+      'BANK_WORK': 'Bank work',
+      'COURT_GOVT_OFFICE': 'Court or govt office',
+      'LAND_PROPERTY_VISIT': 'Land or property visit',
+      'AIRPORT_DROP_PICKUP': 'Airport drop or pickup',
+      'RAILWAY_DROP_PICKUP': 'Railway station drop or pickup',
+      'OUTING_TEMPLE_PARK': 'Temple, park or an outing',
+      'FAMILY_FUNCTION': 'A family function',
+      'SUPERVISE_REPAIR': 'Supervise repair or home work',
+      'FIND_PERSON_SERVICE': 'Find a person or a service',
+      'PAPERWORK_DOCUMENTS': 'Paperwork and documents',
+      'GOVT_OFFICE_WORK': 'Government office work',
+      'HOME_PUJA_ARRANGEMENT': 'Home puja arrangement',
+      'CHECKIN_COMPANY': 'Check-in and company',
+      'TECH_HELP': 'Phone, TV or app help',
+      'VIDEO_CALL': 'A video call with you',
+      'MEDICINE_PICKUP': 'Medicines from the chemist',
+      'GROCERIES_FRUIT': 'Groceries or fruit',
+      'BILL_PARCEL': 'Pay a bill or post a parcel'
     };
 
     const sorted = [...data].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
@@ -742,7 +754,6 @@ async function loadCompanionServicesForFamily() {
     tbody.innerHTML = `<tr><td colspan="5" style="color:red;">Error: ${err.message}</td></tr>`;
   }
 }
-
 
 
 
