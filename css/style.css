@@ -626,3 +626,14 @@ table th {
 .fam-cart-remove-btn { background: #fee2e2; color: #dc2626; border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 12px; flex-shrink: 0; }
 .fam-cart-total-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 2px dashed #e2e8f0; margin-top: 10px; font-size: 16px; font-weight: 800; color: #0f172a; }
 .fam-cart-empty { text-align: center; color: #94a3b8; font-size: 13px; padding: 30px 0; }
+
+.fam-price-tile {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 16px; border: 1.5px solid #e2e8f0; border-radius: 14px;
+  cursor: pointer; font-size: 14px; font-weight: 700; color: #334155;
+  transition: all 0.15s ease;
+}
+.fam-price-tile:active { transform: scale(0.98); }
+.fam-price-tile:hover { border-color: #1b4332; background: #f0fdf4; }
+.fam-price-tile strong { color: #1b4332; font-size: 16px; }
+
