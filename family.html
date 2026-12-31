@@ -355,6 +355,61 @@
     </div>
   </div>
 
+<!-- STEP 2: PRICE POPUP (shown after tapping a job label) -->
+<div id="fam-price-popup-overlay" class="fam-booking-sheet-overlay hidden">
+  <div class="fam-booking-sheet">
+    <button class="fam-sheet-close" id="btn-close-price-popup">✕</button>
+    <h3 id="price-popup-job-title">Job Title</h3>
+    <p style="font-size:12px; color:#64748b; margin-top:4px;">Select how long you need this service:</p>
+
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+      <div class="fam-price-tile" data-hr="1">
+        <span>1 hour</span><strong id="price-tile-1">₹199</strong>
+      </div>
+      <div class="fam-price-tile" data-hr="2">
+        <span>2 hours</span><strong id="price-tile-2">₹299</strong>
+      </div>
+      <div class="fam-price-tile" data-hr="3">
+        <span>3 hours</span><strong id="price-tile-3">₹399</strong>
+      </div>
+      <div class="fam-price-tile" data-hr="4">
+        <span>4 hours</span><strong id="price-tile-4">₹499</strong>
+      </div>
+    </div>
+    <p style="font-size:10px; color:#94a3b8; margin-top:14px;">⏱️ Running over your slot is ₹100 per extra 30 minutes.</p>
+  </div>
+</div>
+
+<!-- STEP 3: STANDARD BOOKING FORM (matches admin Work Order style) -->
+<div id="fam-booking-sheet-overlay" class="fam-booking-sheet-overlay hidden">
+  <div class="fam-booking-sheet">
+    <button class="fam-sheet-close" id="btn-close-booking-sheet">✕</button>
+    <h3 id="booking-sheet-job-title">Errands</h3>
+
+    <div class="form-group">
+      <label>Scheduled Date & Time</label>
+      <input type="datetime-local" id="booking-scheduled-at" required>
+    </div>
+
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 14px; margin-bottom:14px; font-size:12px;">
+      <div><strong id="booking-ctx-category-label">Errands category</strong>: <span id="booking-ctx-category">Pick up, drop off, shopping</span></div>
+      <div style="margin-top:4px;"><strong id="booking-ctx-job-label">Errands label</strong>: <span id="booking-ctx-job">Groceries or fruit</span></div>
+      <div style="margin-top:6px; font-weight:800; color:#1e5238;">Selected Duration: <span id="booking-ctx-duration">1 hour</span> — <span id="booking-ctx-price">₹199</span></div>
+    </div>
+
+    <div class="form-group"><label>Destination / Location</label><input type="text" id="booking-destination" placeholder="e.g. SBI Bank"></div>
+    <div class="form-group" id="booking-items-wrapper" style="display:none;"><label>Items to Pickup / Purchase</label><textarea id="booking-items-list" rows="2" placeholder="e.g. Medicines"></textarea></div>
+    <div class="form-group"><label>Who Pays for Travel?</label>
+      <select id="booking-travel-payer">
+        <option value="FAMILY">Family (We will pay)</option>
+        <option value="NITYASEVA">Ask Nityaseva to arrange & bill</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Care Instructions & Notes</label><textarea id="booking-notes" rows="2" placeholder="Instructions for staff..."></textarea></div>
+
+    <button id="btn-confirm-booking" style="width:100%; margin-top:6px;">🛒 Add to Cart</button>
+  </div>
+</div>
 
   
   <!-- ============== TAB: BOOK APPOINTMENT (Nurse/Doctor) ============== -->
