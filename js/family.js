@@ -779,6 +779,7 @@ document.querySelectorAll('.fam-nav-btn').forEach(btn => {
 });
 
 
+
 // -------------------------------------------------------------
 // CART SYSTEM: Add to Cart → Review → Purchase
 // -------------------------------------------------------------
@@ -787,14 +788,52 @@ let activeBookingJob = null;
 let activeBookingHours = 1;
 let familyCart = [];
 
+// -------------------------------------------------------------
+// FALLBACK CATALOG (mirrors Service_Pricing sheet exactly — used if
+// backend deployment is stale/unreachable so booking never breaks)
+// -------------------------------------------------------------
+const FALLBACK_CATALOG = {
+  'Accompany': { category: 'Hospital, bank, airport, outings', jobs: [
+    { key: 'HOSPITAL_CLINIC', label: 'Hospital or clinic', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'BANK_WORK', label: 'Bank work', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'COURT_GOVT_OFFICE', label: 'Court or govt office', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'LAND_PROPERTY_VISIT', label: 'Land or property visit', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'AIRPORT_DROP_PICKUP', label: 'Airport drop or pickup', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'RAILWAY_DROP_PICKUP', label: 'Railway station drop or pickup', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'OUTING_TEMPLE_PARK', label: 'Temple, park or an outing', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'FAMILY_FUNCTION', label: 'A family function', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 }
+  ]},
+  'Get it done': { category: 'Repairs, paperwork, finding help', jobs: [
+    { key: 'SUPERVISE_REPAIR', label: 'Supervise repair or home work', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'FIND_PERSON_SERVICE', label: 'Find a person or a service', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'PAPERWORK_DOCUMENTS', label: 'Paperwork and documents', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'GOVT_OFFICE_WORK', label: 'Government office work', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'HOME_PUJA_ARRANGEMENT', label: 'Home puja arrangement', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 }
+  ]},
+  'Home visit': { category: 'Company, medicines, tech help', jobs: [
+    { key: 'CHECKIN_COMPANY', label: 'Check-in and company', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'TECH_HELP', label: 'Phone, TV or app help', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'VIDEO_CALL', label: 'A video call with you', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 }
+  ]},
+  'Errands': { category: 'Pick up, drop off, shopping', jobs: [
+    { key: 'MEDICINE_PICKUP', label: 'Medicines from the chemist', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'GROCERIES_FRUIT', label: 'Groceries or fruit', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 },
+    { key: 'BILL_PARCEL', label: 'Pay a bill or post a parcel', base_price: 199, price_2hr: 299, price_3hr: 399, price_4hr: 499 }
+  ]}
+};
+
 async function loadCompanionCatalogForBookTab() {
   try {
-    companionCatalog = await callApi('getCompanionServiceTypes');
+    const live = await callApi('getCompanionServiceTypes');
+    const hasValidShape = live && Object.values(live).some(g => g && Array.isArray(g.jobs) && g.jobs.length > 0);
+    companionCatalog = hasValidShape ? live : FALLBACK_CATALOG;
+    if (!hasValidShape) console.warn('⚠️ Backend catalog empty/stale — using fallback catalog.');
   } catch (err) {
-    console.error('Failed to load companion catalog:', err);
-    companionCatalog = {};
+    console.error('Catalog API failed, using fallback:', err);
+    companionCatalog = FALLBACK_CATALOG;
   }
 }
+
 
 document.querySelectorAll('.fam-category-item').forEach(item => {
   item.addEventListener('click', async () => {
