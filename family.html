@@ -10,12 +10,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     * { box-sizing: border-box; }
-    body { background: #f2f5f2; margin: 0; }
+    body { background: #f2f5f2; margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     .fam-app-shell { max-width: 480px; margin: 0 auto; padding-bottom: 100px; min-height: 100vh; }
-    .fam-topbar {
-      background: #1b4332; color: #fff; padding: 14px 18px;
-      display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50;
-    }
+    .fam-topbar { background: #1b4332; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; }
     .fam-topbar h1 { font-size: 16px; margin: 0; }
     .fam-topbar .header-user { display: flex; align-items: center; gap: 10px; font-size: 12px; }
 
@@ -28,11 +25,7 @@
       border-radius: 30px; padding: 10px 6px; display: flex; justify-content: space-around;
       align-items: center; box-shadow: 0 8px 24px rgba(0,0,0,0.25); z-index: 999;
     }
-    .fam-nav-btn {
-      background: transparent; border: none; color: #94a3b8; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 10px; font-weight: 700; padding: 8px 12px; border-radius: 20px;
-    }
+    .fam-nav-btn { background: transparent; border: none; color: #94a3b8; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; padding: 8px 10px; border-radius: 20px; }
     .fam-nav-btn .icon { font-size: 18px; }
     .fam-nav-btn.active { background: #1e293b; color: #ffffff; }
 
@@ -40,10 +33,7 @@
 
     .fam-category-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 20px; }
     .fam-category-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; background: none; border: none; }
-    .fam-category-icon {
-      width: 58px; height: 58px; border-radius: 18px; display: flex; align-items: center;
-      justify-content: center; font-size: 24px; transition: transform 0.15s ease;
-    }
+    .fam-category-icon { width: 58px; height: 58px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 24px; transition: transform 0.15s ease; }
     .fam-category-item:active .fam-category-icon { transform: scale(0.94); }
     .fam-category-icon.accompany { background: #d1fae5; }
     .fam-category-icon.getitdone { background: #ede9fe; }
@@ -55,11 +45,7 @@
     .fam-job-list.open { display: block; }
     .fam-job-list-title { font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .fam-job-list-title button { background: #e2e8f0; border: none; padding: 5px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .fam-job-card {
-      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 16px;
-      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
-      cursor: pointer; transition: all 0.15s ease;
-    }
+    .fam-job-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.15s ease; }
     .fam-job-card:active { background: #f8fafc; transform: scale(0.98); }
     .fam-job-title { font-size: 14px; font-weight: 700; color: #0f172a; }
     .fam-job-price { font-size: 12px; color: #64748b; margin-top: 2px; }
@@ -67,55 +53,28 @@
 
     .fam-booking-sheet-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; display: flex; align-items: flex-end; justify-content: center; }
     .fam-booking-sheet-overlay.hidden { display: none; }
-    .fam-booking-sheet { background: #fff; width: 100%; max-width: 480px; border-radius: 26px 26px 0 0; padding: 22px 20px 30px; max-height: 88vh; overflow-y: auto; }
+    .fam-booking-sheet { background: #fff; width: 100%; max-width: 480px; border-radius: 26px 26px 0 0; padding: 22px 20px 30px; max-height: 88vh; overflow-y: auto; position: relative; }
     .fam-sheet-close { position: absolute; top: 18px; right: 20px; background: #f1f5f9; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
     .fam-sheet-price-tag { background: #0f172a; color: #fff; display: inline-block; padding: 8px 16px; border-radius: 20px; font-weight: 800; font-size: 16px; margin: 10px 0 16px; }
     .fam-duration-pills { display: flex; gap: 8px; margin-bottom: 16px; }
     .fam-duration-pill { flex: 1; text-align: center; padding: 10px 8px; border: 1.5px solid #e2e8f0; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; color: #475569; background: #fff; }
     .fam-duration-pill.active { border-color: #0f172a; background: #0f172a; color: #fff; }
 
-    .fam-reminder-card { background: #ffffff; border-radius: 18px; padding: 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .fam-reminder-icon { font-size: 30px; }
-
-    /* ===== Emergency SOS ===== */
-    .emergency-banner {
-      background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
-      border: 2px solid #feb2b2; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-    }
+    .emergency-banner { background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%); border: 2px solid #feb2b2; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     .emergency-text h3 { margin: 0 0 4px 0; color: #9b2c2c; font-size: 14px; display: flex; align-items: center; gap: 6px; }
     .emergency-text p { margin: 0; font-size: 11px; color: #742a2a; line-height: 1.4; }
-    .sos-btn {
-      background: #e53e3e; color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 800;
-      font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-      box-shadow: 0 4px 12px rgba(229,62,62,0.35); animation: pulse-sos 2s infinite; white-space: nowrap;
-    }
-    .sos-btn:hover { background: #c53030; }
-    .floating-sos {
-      position: fixed; bottom: 100px; right: 16px; background: #e53e3e; color: #fff; padding: 10px 16px;
-      border-radius: 30px; font-weight: 800; font-size: 12px; text-decoration: none; display: flex;
-      align-items: center; gap: 6px; box-shadow: 0 6px 18px rgba(229,62,62,0.45); z-index: 998; animation: pulse-sos 2s infinite;
-    }
+    .sos-btn { background: #e53e3e; color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 800; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(229,62,62,0.35); animation: pulse-sos 2s infinite; white-space: nowrap; }
+    .floating-sos { position: fixed; bottom: 100px; right: 16px; background: #e53e3e; color: #fff; padding: 10px 16px; border-radius: 30px; font-weight: 800; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 6px; box-shadow: 0 6px 18px rgba(229,62,62,0.45); z-index: 998; animation: pulse-sos 2s infinite; }
     @keyframes pulse-sos { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 
-    /* ===== Senior Digital Health Card ===== */
-    .health-card {
-      background: linear-gradient(135deg, #0f2419 0%, #1b4332 50%, #2d6a4f 100%);
-      color: #ffffff; border-radius: 20px; padding: 20px; margin-bottom: 16px;
-      box-shadow: 0 10px 28px rgba(15,36,25,0.35); position: relative; overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.15);
-    }
+    .health-card { background: linear-gradient(135deg, #0f2419 0%, #1b4332 50%, #2d6a4f 100%); color: #ffffff; border-radius: 20px; padding: 20px; margin-bottom: 16px; box-shadow: 0 10px 28px rgba(15,36,25,0.35); position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.15); }
     .health-card::before { content: ''; position: absolute; top: -50px; right: -50px; width: 170px; height: 170px; background: rgba(255,255,255,0.05); border-radius: 50%; }
     .health-card-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.18); padding-bottom: 10px; margin-bottom: 12px; flex-wrap: wrap; gap: 6px; }
     .health-card-top h3 { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #d8f3dc; display: flex; align-items: center; gap: 6px; }
     .health-card-chip { background: rgba(255,255,255,0.2); color: #fff; padding: 3px 9px; border-radius: 8px; font-size: 10px; font-weight: 700; }
     .health-card-body { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
     .health-card-avatar-wrapper { position: relative; cursor: pointer; }
-    .health-card-avatar {
-      width: 66px; height: 66px; border-radius: 50%; background: #fff; color: #1b4332; display: flex;
-      align-items: center; justify-content: center; font-size: 32px; border: 3px solid rgba(255,255,255,0.8);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2); overflow: hidden; position: relative;
-    }
+    .health-card-avatar { width: 66px; height: 66px; border-radius: 50%; background: #fff; color: #1b4332; display: flex; align-items: center; justify-content: center; font-size: 32px; border: 3px solid rgba(255,255,255,0.8); box-shadow: 0 4px 12px rgba(0,0,0,0.2); overflow: hidden; position: relative; }
     .health-card-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .avatar-upload-badge { position: absolute; bottom: -2px; right: -2px; background: #1b4332; color: #fff; border: 2px solid #fff; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 10px; }
     .health-card-meta { flex: 1; min-width: 160px; }
@@ -131,7 +90,6 @@
     .btn-wallet-action { background: #000; color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
     .btn-print-mini { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
-    /* ===== Vitals ===== */
     .vitals-category-card { background: #ffffff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 14px; margin-bottom: 12px; }
     .vitals-category-header { font-size: 12px; font-weight: 800; color: #1e5238; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #edf2f7; display: flex; justify-content: space-between; align-items: center; }
     .vitals-grid-4col { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
@@ -142,14 +100,11 @@
     .nurse-notes-highlight { background: #f0fdf4; border-left: 4px solid #38a169; padding: 10px 12px; border-radius: 6px; font-size: 12px; color: #22543d; margin-top: 10px; line-height: 1.4; }
     .notice-box { background: #ebf8ff; border-left: 4px solid #3182ce; padding: 10px 12px; border-radius: 6px; font-size: 12px; color: #2b6cb0; margin-bottom: 12px; }
 
-    /* ===== Pagination ===== */
     .pagination-container { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e2e8f0; flex-wrap: wrap; }
     .page-btn { background: #fff; border: 1px solid #cbd5e0; color: #2d3748; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .page-btn:hover:not(:disabled) { background: #edf2f7; border-color: #a0aec0; }
     .page-btn.active { background: #1e5238; border-color: #1e5238; color: #fff; }
     .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    /* ===== Card/table base (kept from original style.css usage) ===== */
     .card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
     .card h2 { font-size: 15px; margin: 0 0 10px 0; color: #1e5238; border-bottom: 1px solid #edf2f7; padding-bottom: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -165,7 +120,6 @@
     .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 13px; }
     button[type="submit"], #btn-view-summary { background: #1e5238; color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%; }
 
-    /* ===== Wallet Modal (unchanged) ===== */
     .wallet-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; backdrop-filter: blur(4px); }
     .wallet-pass-card { background: #fff; border-radius: 24px; max-width: 400px; width: 100%; padding: 24px 20px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.3); }
     .wallet-pass-header { background: #1b4332; color: #fff; border-radius: 16px; padding: 14px 16px; text-align: left; margin-bottom: 14px; }
@@ -183,12 +137,7 @@
     @media print {
       body * { visibility: hidden !important; }
       #printable-id-card, #printable-id-card * { visibility: visible !important; }
-      #printable-id-card {
-        display: block !important; position: fixed !important; left: 0 !important; top: 0 !important;
-        width: 85.6mm !important; height: 53.98mm !important; border: 1px solid #1b4332 !important;
-        border-radius: 3.18mm !important; padding: 4mm !important; color: #000 !important;
-        background: #fff !important; box-shadow: none !important; page-break-inside: avoid !important;
-      }
+      #printable-id-card { display: block !important; position: fixed !important; left: 0 !important; top: 0 !important; width: 85.6mm !important; height: 53.98mm !important; border: 1px solid #1b4332 !important; border-radius: 3.18mm !important; padding: 4mm !important; color: #000 !important; background: #fff !important; box-shadow: none !important; page-break-inside: avoid !important; }
     }
   </style>
 </head>
@@ -257,135 +206,14 @@
       </div>
     </div>
 
-     <div class="disclaimer-banner">
+    <div class="disclaimer-banner">
       <strong>⚠️ Informational Log Only:</strong> This log is for informational tracking only. It is not a diagnostic report. Please consult a registered medical practitioner for any clinical interpretations.
       <br><br>
       <strong>🚫 Not a Medical Device:</strong> This app is a tracking log. It is not an FDA/CDSCO-approved medical device. Do not use this data to self-medicate.
     </div>
-
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #edf2f7; padding-bottom:10px; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-        <h2 style="margin:0; border:none; padding:0;">Complete 20-Point Health Assessment</h2>
-        <small id="vitals-recorded-date" style="color:#718096; font-weight:700;">Latest Nurse Visit</small>
-      </div>
-
-      <div class="vitals-category-card">
-        <div class="vitals-category-header"><span>1. Primary Physiological Vitals</span><small>Clinical Standard</small></div>
-        <div class="vitals-grid-4col">
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-bp">--/--</div><div class="vital-cell-lbl">1. Blood Pressure</div><div class="vital-cell-sub">Systolic / Diastolic</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-hr">--</div><div class="vital-cell-lbl">2. Heart Rate</div><div class="vital-cell-sub">bpm</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-spo2">--%</div><div class="vital-cell-lbl">3. SpO₂ Oxygen</div><div class="vital-cell-sub">Saturation</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-rr">16</div><div class="vital-cell-lbl">4. Respiration Rate</div><div class="vital-cell-sub">breaths/min</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-temp">--°C</div><div class="vital-cell-lbl">5. Temperature</div><div class="vital-cell-sub">Oral/Forehead</div></div>
-        </div>
-      </div>
-
-      <div class="vitals-category-card">
-        <div class="vitals-category-header"><span>2. Blood Glucose Profile</span><small>Glucometer Reading</small></div>
-        <div class="vitals-grid-4col">
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-gluc-fasting">--</div><div class="vital-cell-lbl">6. Fasting Glucose</div><div class="vital-cell-sub">mg/dL</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-gluc-random">--</div><div class="vital-cell-lbl">7. Random/Post-Meal</div><div class="vital-cell-sub" id="disp-gluc-timing">mg/dL</div></div>
-        </div>
-      </div>
-
-      <div class="vitals-category-card">
-        <div class="vitals-category-header"><span>3. Body Composition</span><small>Nutritional Health</small></div>
-        <div class="vitals-grid-4col">
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-weight">--</div><div class="vital-cell-lbl">8. Weight</div><div class="vital-cell-sub">kg</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-height">--</div><div class="vital-cell-lbl">9. Height</div><div class="vital-cell-sub">cm</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-bmi">--</div><div class="vital-cell-lbl">10. BMI</div><div class="vital-cell-sub">kg/m²</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-waist">--</div><div class="vital-cell-lbl">11. Waist</div><div class="vital-cell-sub">cm</div></div>
-        </div>
-      </div>
-
-      <div class="vitals-category-card">
-        <div class="vitals-category-header"><span>4. Neuro, Pain & Mobility</span><small>Geriatric Scale</small></div>
-        <div class="vitals-grid-4col">
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-pain">0/10</div><div class="vital-cell-lbl">12. Pain Score</div><div class="vital-cell-sub" id="disp-pain-loc">None</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-loc">Alert</div><div class="vital-cell-lbl">13. Consciousness</div><div class="vital-cell-sub">Orientation</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-fall">Low</div><div class="vital-cell-lbl">14. Fall Risk</div><div class="vital-cell-sub">Safety Grade</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-mobility">Independent</div><div class="vital-cell-lbl">15. Mobility</div><div class="vital-cell-sub">Ambulation</div></div>
-        </div>
-      </div>
-
-      <div class="vitals-category-card">
-        <div class="vitals-category-header"><span>5. Systemic Review</span><small>Clinical Observations</small></div>
-        <div class="vitals-grid-4col">
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-resp">None</div><div class="vital-cell-lbl">16. Respiratory</div><div class="vital-cell-sub" id="disp-resp-notes">Clear</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-edema">None</div><div class="vital-cell-lbl">17. Edema</div><div class="vital-cell-sub" id="disp-edema-notes">No Swelling</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-hydration">Normal</div><div class="vital-cell-lbl">18. Hydration</div><div class="vital-cell-sub">Fluid Balance</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-meds">Good</div><div class="vital-cell-lbl">19. Medication Adherence</div><div class="vital-cell-sub" id="disp-meds-notes">Scheduled</div></div>
-          <div class="vital-cell"><div class="vital-cell-val" id="disp-cognitive">Normal</div><div class="vital-cell-lbl">20. Cognitive</div><div class="vital-cell-sub">Mental Affect</div></div>
-        </div>
-        <div class="nurse-notes-highlight"><strong>Nurse Notes:</strong> <span id="disp-nurse-notes">Patient in stable spirits.</span></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Monthly Entitlements</h2>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <div style="background:#f7fafc; border:1px solid #edf2f7; padding:12px; border-radius:10px; text-align:center;">
-          <div style="font-size:22px; font-weight:800; color:#1e5238;" id="nurse-count">-</div>
-          <div style="font-size:11px; color:#718096;">Nurse Visits Remaining</div>
-        </div>
-        <div style="background:#f7fafc; border:1px solid #edf2f7; padding:12px; border-radius:10px; text-align:center;">
-          <div style="font-size:22px; font-weight:800; color:#1e5238;" id="doctor-count">-</div>
-          <div style="font-size:11px; color:#718096;">Doctor Consults Remaining</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Book Appointment</h2>
-      <div class="notice-box"><strong>⚠️ Advance Rule:</strong> Book at least 24 hours ahead.</div>
-      <form id="appointment-form">
-        <div class="form-group">
-          <label>Service Type</label>
-          <select id="apt-type">
-            <option value="NurseVisit">Nurse Home Visit</option>
-            <option value="DoctorConsult">Doctor Teleconsult</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Preferred Date & Time</label>
-          <input type="datetime-local" id="apt-time" required>
-        </div>
-        <button type="submit">Request Care Appointment</button>
-      </form>
-    </div>
-
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #edf2f7; padding-bottom:10px; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-        <h2 style="margin:0; border:none; padding:0;">Diagnostic Reports</h2>
-        <button id="btn-view-summary" style="width:auto; padding:8px 14px; font-size:12px;">View Care Journal ↗</button>
-      </div>
-      <table id="family-reports-table">
-        <thead><tr><th>Report ID</th><th>Type</th><th>Date</th><th>Document</th></tr></thead>
-        <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
-      </table>
-      <div id="reports-pagination" class="pagination-container"></div>
-    </div>
-
-    <div class="card">
-      <h2>Scheduled Visits & Security Codes</h2>
-      <p style="font-size:11px; color:#718096;">Share Start Code on arrival, End Code only when service is complete.</p>
-      <table id="work-orders-table">
-        <thead><tr><th>WO ID</th><th>Service</th><th>Status</th><th>Scheduled</th></tr></thead>
-        <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
-      </table>
-      <div id="visits-pagination" class="pagination-container"></div>
-    </div>
   </div>
 
-  <!-- ============== TAB: PEOPLE ============== -->
-  <div id="fam-tab-people" class="fam-tab-content">
-    <div class="fam-greeting">Your Parents</div>
-    <div class="card">
-      <p style="font-size:12px; color:#64748b;">Linked senior profile — managed by Nityaseva admin. Contact support to add another parent.</p>
-    </div>
-  </div>
-
-  <!-- ============== TAB: BOOK ============== -->
+  <!-- ============== TAB: BOOK (Companion / Errands) ============== -->
   <div id="fam-tab-book" class="fam-tab-content">
     <div class="fam-greeting">What do your parents need?</div>
 
@@ -448,12 +276,128 @@
     </div>
   </div>
 
-  <!-- ============== TAB: PASS ============== -->
-  <div id="fam-tab-pass" class="fam-tab-content">
-    <div class="fam-greeting">Health Pass & Wallet</div>
+  <!-- ============== TAB: ASSESSMENT (Vitals + Reports) ============== -->
+  <div id="fam-tab-assessment" class="fam-tab-content">
+    <div class="fam-greeting">Health Assessment</div>
+
     <div class="card">
-      <p style="font-size:12px; color:#64748b; margin-bottom:12px;">Carry your parent's emergency health card digitally or in print.</p>
-      <button class="btn-wallet-action" id="btn-open-wallet-tab" style="width:100%; justify-content:center; padding:12px;">📲 Open Wallet Pass</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #edf2f7; padding-bottom:10px; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0; border:none; padding:0;">Complete 20-Point Health Assessment</h2>
+        <small id="vitals-recorded-date" style="color:#718096; font-weight:700;">Latest Nurse Visit</small>
+      </div>
+
+      <div class="vitals-category-card">
+        <div class="vitals-category-header"><span>1. Primary Physiological Vitals</span><small>Clinical Standard</small></div>
+        <div class="vitals-grid-4col">
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-bp">--/--</div><div class="vital-cell-lbl">1. Blood Pressure</div><div class="vital-cell-sub">Systolic / Diastolic</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-hr">--</div><div class="vital-cell-lbl">2. Heart Rate</div><div class="vital-cell-sub">bpm</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-spo2">--%</div><div class="vital-cell-lbl">3. SpO₂ Oxygen</div><div class="vital-cell-sub">Saturation</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-rr">16</div><div class="vital-cell-lbl">4. Respiration Rate</div><div class="vital-cell-sub">breaths/min</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-temp">--°C</div><div class="vital-cell-lbl">5. Temperature</div><div class="vital-cell-sub">Oral/Forehead</div></div>
+        </div>
+      </div>
+
+      <div class="vitals-category-card">
+        <div class="vitals-category-header"><span>2. Blood Glucose Profile</span><small>Glucometer Reading</small></div>
+        <div class="vitals-grid-4col">
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-gluc-fasting">--</div><div class="vital-cell-lbl">6. Fasting Glucose</div><div class="vital-cell-sub">mg/dL</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-gluc-random">--</div><div class="vital-cell-lbl">7. Random/Post-Meal</div><div class="vital-cell-sub" id="disp-gluc-timing">mg/dL</div></div>
+        </div>
+      </div>
+
+      <div class="vitals-category-card">
+        <div class="vitals-category-header"><span>3. Body Composition</span><small>Nutritional Health</small></div>
+        <div class="vitals-grid-4col">
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-weight">--</div><div class="vital-cell-lbl">8. Weight</div><div class="vital-cell-sub">kg</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-height">--</div><div class="vital-cell-lbl">9. Height</div><div class="vital-cell-sub">cm</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-bmi">--</div><div class="vital-cell-lbl">10. BMI</div><div class="vital-cell-sub">kg/m²</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-waist">--</div><div class="vital-cell-lbl">11. Waist</div><div class="vital-cell-sub">cm</div></div>
+        </div>
+      </div>
+
+      <div class="vitals-category-card">
+        <div class="vitals-category-header"><span>4. Neuro, Pain & Mobility</span><small>Geriatric Scale</small></div>
+        <div class="vitals-grid-4col">
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-pain">0/10</div><div class="vital-cell-lbl">12. Pain Score</div><div class="vital-cell-sub" id="disp-pain-loc">None</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-loc">Alert</div><div class="vital-cell-lbl">13. Consciousness</div><div class="vital-cell-sub">Orientation</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-fall">Low</div><div class="vital-cell-lbl">14. Fall Risk</div><div class="vital-cell-sub">Safety Grade</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-mobility">Independent</div><div class="vital-cell-lbl">15. Mobility</div><div class="vital-cell-sub">Ambulation</div></div>
+        </div>
+      </div>
+
+      <div class="vitals-category-card">
+        <div class="vitals-category-header"><span>5. Systemic Review</span><small>Clinical Observations</small></div>
+        <div class="vitals-grid-4col">
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-resp">None</div><div class="vital-cell-lbl">16. Respiratory</div><div class="vital-cell-sub" id="disp-resp-notes">Clear</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-edema">None</div><div class="vital-cell-lbl">17. Edema</div><div class="vital-cell-sub" id="disp-edema-notes">No Swelling</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-hydration">Normal</div><div class="vital-cell-lbl">18. Hydration</div><div class="vital-cell-sub">Fluid Balance</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-meds">Good</div><div class="vital-cell-lbl">19. Medication Adherence</div><div class="vital-cell-sub" id="disp-meds-notes">Scheduled</div></div>
+          <div class="vital-cell"><div class="vital-cell-val" id="disp-cognitive">Normal</div><div class="vital-cell-lbl">20. Cognitive</div><div class="vital-cell-sub">Mental Affect</div></div>
+        </div>
+
+
+                  <div class="nurse-notes-highlight"><strong>Nurse Notes:</strong> <span id="disp-nurse-notes">Patient in stable spirits. All vital limits recorded within comfortable parameters.</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #edf2f7; padding-bottom:10px; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0; border:none; padding:0;">Diagnostic Reports</h2>
+        <button id="btn-view-summary" style="width:auto; padding:8px 14px; font-size:12px;">View Care Journal ↗</button>
+      </div>
+      <table id="family-reports-table">
+        <thead><tr><th>Report ID</th><th>Type</th><th>Date</th><th>Document</th></tr></thead>
+        <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
+      </table>
+      <div id="reports-pagination" class="pagination-container"></div>
+    </div>
+  </div>
+
+  <!-- ============== TAB: BOOK APPOINTMENT (Nurse/Doctor) ============== -->
+  <div id="fam-tab-appointment" class="fam-tab-content">
+    <div class="fam-greeting">Book Appointment</div>
+
+    <div class="card">
+      <h2>Monthly Entitlements</h2>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div style="background:#f7fafc; border:1px solid #edf2f7; padding:12px; border-radius:10px; text-align:center;">
+          <div style="font-size:22px; font-weight:800; color:#1e5238;" id="nurse-count">-</div>
+          <div style="font-size:11px; color:#718096;">Nurse Visits Remaining</div>
+        </div>
+        <div style="background:#f7fafc; border:1px solid #edf2f7; padding:12px; border-radius:10px; text-align:center;">
+          <div style="font-size:22px; font-weight:800; color:#1e5238;" id="doctor-count">-</div>
+          <div style="font-size:11px; color:#718096;">Doctor Consults Remaining</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Book a Nurse Visit / Doctor Consult</h2>
+      <div class="notice-box"><strong>⚠️ Advance Rule:</strong> Book at least 24 hours ahead.</div>
+      <form id="appointment-form">
+        <div class="form-group">
+          <label>Service Type</label>
+          <select id="apt-type">
+            <option value="NurseVisit">Nurse Home Visit</option>
+            <option value="DoctorConsult">Doctor Teleconsult</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Preferred Date & Time</label>
+          <input type="datetime-local" id="apt-time" required>
+        </div>
+        <button type="submit">Request Care Appointment</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Scheduled Visits & Security Codes</h2>
+      <p style="font-size:11px; color:#718096;">Share Start Code on arrival, End Code only when service is complete.</p>
+      <table id="work-orders-table">
+        <thead><tr><th>WO ID</th><th>Service</th><th>Status</th><th>Scheduled</th></tr></thead>
+        <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
+      </table>
+      <div id="visits-pagination" class="pagination-container"></div>
     </div>
   </div>
 
@@ -462,9 +406,9 @@
 <!-- ============== BOTTOM NAV ============== -->
 <div class="fam-bottom-nav">
   <button class="fam-nav-btn active" data-tab="fam-tab-home"><span class="icon">🏠</span>Home</button>
-  <button class="fam-nav-btn" data-tab="fam-tab-people"><span class="icon">👥</span>People</button>
-  <button class="fam-nav-btn" data-tab="fam-tab-book"><span class="icon">📅</span>Book</button>
-  <button class="fam-nav-btn" data-tab="fam-tab-pass"><span class="icon">🎫</span>Pass</button>
+  <button class="fam-nav-btn" data-tab="fam-tab-book"><span class="icon">🚗</span>Book</button>
+  <button class="fam-nav-btn" data-tab="fam-tab-assessment"><span class="icon">📋</span>Assessment</button>
+  <button class="fam-nav-btn" data-tab="fam-tab-appointment"><span class="icon">📅</span>Appointment</button>
 </div>
 
 <!-- ============== BOOKING BOTTOM SHEET (Buy-the-Hour) ============== -->
