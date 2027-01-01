@@ -877,46 +877,6 @@ document.getElementById('btn-close-job-list')?.addEventListener('click', () => {
   document.getElementById('fam-job-list')?.classList.remove('open');
 });
 
-function openBookingSheet(job) {
-  activeBookingJob = job;
-  activeBookingHours = 1;
-
-  setText('booking-sheet-job-title', job.label);
-  setText('booking-sheet-price', `₹${job.base_price}`);
-
-  document.querySelectorAll('.fam-duration-pill').forEach(p => p.classList.remove('active'));
-  document.querySelector('.fam-duration-pill[data-hr="1"]')?.classList.add('active');
-
-  const pickupTypes = ['MEDICINE_PICKUP', 'GROCERIES_FRUIT', 'BILL_PARCEL'];
-  const itemsWrapper = document.getElementById('booking-items-wrapper');
-  if (itemsWrapper) itemsWrapper.style.display = pickupTypes.includes(job.key) ? 'block' : 'none';
-
-  document.getElementById('booking-destination').value = '';
-  document.getElementById('booking-date').value = '';
-  document.getElementById('booking-pickup-time').value = '';
-  document.getElementById('booking-items-list').value = '';
-  document.getElementById('booking-notes').value = '';
-
-  document.getElementById('fam-booking-sheet-overlay')?.classList.remove('hidden');
-}
-
-document.getElementById('btn-close-booking-sheet')?.addEventListener('click', () => {
-  document.getElementById('fam-booking-sheet-overlay')?.classList.add('hidden');
-});
-
-document.querySelectorAll('.fam-duration-pill').forEach(pill => {
-  pill.addEventListener('click', () => {
-    document.querySelectorAll('.fam-duration-pill').forEach(p => p.classList.remove('active'));
-    pill.classList.add('active');
-    activeBookingHours = Number(pill.getAttribute('data-hr'));
-
-    if (activeBookingJob) {
-      const priceMap = { 1: 'base_price', 2: 'price_2hr', 3: 'price_3hr', 4: 'price_4hr' };
-      const price = activeBookingJob[priceMap[activeBookingHours]] || activeBookingJob.base_price;
-      setText('booking-sheet-price', `₹${price}`);
-    }
-  });
-});
 
 // ---- ADD TO CART (replaces direct booking) ----
 document.getElementById('btn-confirm-booking')?.addEventListener('click', () => {
